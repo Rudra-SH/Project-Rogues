@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://3tnyojjfkwk5"]
+
+[ext_resource type="Script" uid="uid://cqvky2bvi7gof" path="res://projectile.gd" id="1_a85iw"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_4flbx"]
+radius = 12.0
+
+[node name="Projectile" type="Area2D" unique_id=701465755]
+script = ExtResource("1_a85iw")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=619297116]
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+color = Color(1, 0.3547045, 0.4505841, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1961625627]
+shape = SubResource("CircleShape2D_4flbx")
