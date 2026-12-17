@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://b5y1o8adt5bc4"]
+
+[ext_resource type="Script" uid="uid://0tdbu1xyjw3v" path="res://dummy.gd" id="1_gtj52"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_i3pqv"]
+size = Vector2(80, 80)
+
+[node name="Dummy" type="StaticBody2D" unique_id=1796559953]
+script = ExtResource("1_gtj52")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=384430747]
+offset_left = -40.0
+offset_top = -40.0
+offset_right = 40.0
+offset_bottom = 40.0
+color = Color(1, 0.12491071, 0.13684767, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1646395584]
+shape = SubResource("RectangleShape2D_i3pqv")
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=691738371]
+offset_left = -40.0
+offset_top = -65.0
+offset_right = 40.0
+offset_bottom = -38.0
+value = 100.0
+show_percentage = false
