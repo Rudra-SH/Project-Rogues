@@ -11,23 +11,29 @@ script = ExtResource("1_h2yge")
 
 [node name="FireDummy" parent="." unique_id=1796559953 instance=ExtResource("2_0xm2m")]
 position = Vector2(1500, 150)
+shoots = true
 
 [node name="WaterDummy" parent="." unique_id=1932124552 instance=ExtResource("2_0xm2m")]
 position = Vector2(1500, 300)
 element = 1
+shoots = true
 
 [node name="WindDummy" parent="." unique_id=1789721207 instance=ExtResource("2_0xm2m")]
 position = Vector2(1500, 450)
 element = 2
+shoots = true
 
 [node name="EarthDummy" parent="." unique_id=1284238769 instance=ExtResource("2_0xm2m")]
 position = Vector2(1500, 600)
 element = 3
+shoots = true
 
 [node name="JungleDummy" parent="." unique_id=742103970 instance=ExtResource("2_0xm2m")]
 position = Vector2(1500, 750)
 element = 4
+shoots = true
 
 [node name="ElectricDummy" parent="." unique_id=1452136261 instance=ExtResource("2_0xm2m")]
 position = Vector2(1500, 900)
 element = 5
+shoots = true

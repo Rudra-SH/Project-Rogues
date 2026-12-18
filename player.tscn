@@ -20,3 +20,16 @@ color = Color(0.16378367, 0.410834, 1, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1552491258]
 shape = SubResource("RectangleShape2D_sh265")
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=1569539424]
+offset_left = -32.0
+offset_top = -55.0
+offset_right = 32.0
+offset_bottom = -28.0
+value = 100.0
+show_percentage = false
+
+[node name="DamageLabel" type="Label" parent="." unique_id=1052025914]
+offset_left = -40.0
+offset_top = -90.0
+offset_bottom = -67.0

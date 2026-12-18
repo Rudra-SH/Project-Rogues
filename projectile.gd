@@ -1,9 +1,10 @@
 extends Area2D
 
-const SPEED = 1000.0
+var speed: float = 1000.0
 var direction = Vector2.RIGHT
 var damage: float = 10.0
 var element: Element.Type = Element.Type.WATER
+var team: String = "player"
 
 func _ready():
 	$ColorRect.color = Element.get_color(element)
@@ -12,9 +13,11 @@ func _ready():
 	queue_free()
 
 func _physics_process(delta):
-	position += direction * SPEED * delta
+	position += direction * speed * delta
 
 func _on_body_entered(body):
+	if body.is_in_group(team):
+		return
 	if body.has_method("take_damage"):
 		var mult = Element.get_multiplier(element, body.element)
 		body.take_damage(damage * mult, mult)

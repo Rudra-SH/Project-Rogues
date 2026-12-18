@@ -2,6 +2,9 @@ extends StaticBody2D
 
 @export var element: Element.Type = Element.Type.FIRE
 @export var max_health: float = 100.0
+@export var shoots: bool = false
+@export var fire_interval: float = 1.5
+const PROJECTILE = preload("res://projectile.tscn")
 var health: float
 
 @onready var bar = $ProgressBar
@@ -9,11 +12,31 @@ var health: float
 @onready var rect = $ColorRect
 
 func _ready():
+	add_to_group("enemy")
 	health = max_health
 	bar.max_value = max_health
 	bar.value = health
 	rect.color = Element.get_color(element)
 	label.text = ""
+	if shoots:
+		var t = Timer.new()
+		t.wait_time = fire_interval
+		t.autostart = true
+		t.timeout.connect(shoot)
+		add_child(t)
+
+func shoot():
+	var target = get_tree().get_first_node_in_group("player")
+	if target == null:
+		return
+	var p = PROJECTILE.instantiate()
+	p.global_position = global_position
+	p.element = element
+	p.team = "enemy"
+	p.damage = 8.0
+	p.speed = 500.0
+	p.direction = (target.global_position - global_position).normalized()
+	get_tree().current_scene.add_child(p)
 
 func take_damage(amount: float, multiplier: float = 1.0):
 	health -= amount
