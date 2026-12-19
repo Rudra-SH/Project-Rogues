@@ -10,7 +10,7 @@ size = Vector2(64, 64)
 position = Vector2(960, 540)
 script = ExtResource("1_4flbx")
 projectile_scene = ExtResource("2_onrkg")
-max_ammo = 4
+max_ammo = 2
 shot_cooldown = 0.15
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1794890484]
