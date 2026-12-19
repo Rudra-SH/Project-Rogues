@@ -1,13 +1,14 @@
 extends CharacterBody2D
 
 const SPEED = 500.0
-@export var projectile_scene: PackedScene
+#@export var projectile_scene: PackedScene
 @export var element: Element.Type = Element.Type.WATER
 @export var max_health: float = 100.0
 @export var max_ammo: int = 3
 @export var reload_time: float = 1.5
 @export var shot_cooldown: float = 0.25
 @export var damage: float = 10.0
+const PROJECTILE = preload("res://projectile.tscn")
 var health: float
 var ammo: int
 var reload_progress: float = 0.0
@@ -60,7 +61,7 @@ func try_shoot():
 	shoot()
 
 func shoot():
-	var p = projectile_scene.instantiate()
+	var p = PROJECTILE.instantiate()
 	p.global_position = global_position
 	p.element = element
 	p.team = "player"
