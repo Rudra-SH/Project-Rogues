@@ -10,12 +10,14 @@ size = Vector2(64, 64)
 position = Vector2(960, 540)
 script = ExtResource("1_4flbx")
 projectile_scene = ExtResource("2_onrkg")
+max_ammo = 4
+shot_cooldown = 0.15
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1794890484]
 offset_left = -32.0
-offset_top = 32.0
+offset_top = -32.0
 offset_right = 32.0
-offset_bottom = 96.0
+offset_bottom = 32.0
 color = Color(0.16378367, 0.410834, 1, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1552491258]
