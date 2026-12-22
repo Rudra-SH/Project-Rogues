@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://cpdiadft4ghdr" path="res://main.gd" id="1_h2yge"]
 [ext_resource type="PackedScene" uid="uid://gfp5gishwxqm" path="res://player.tscn" id="1_ig7tw"]
 [ext_resource type="PackedScene" uid="uid://b5y1o8adt5bc4" path="res://dummy.tscn" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://dnurck8g5w1t" path="res://joystick.gd" id="4_lquwl"]
+[ext_resource type="Script" uid="uid://m3oivterqr31" path="res://aim_button.gd" id="5_7mycd"]
 
 [node name="Main" type="Node2D" unique_id=349569027]
 script = ExtResource("1_h2yge")
@@ -37,3 +39,23 @@ shoots = true
 position = Vector2(1500, 900)
 element = 5
 shoots = true
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1555559599]
+
+[node name="Joystick" type="Control" parent="HUD" unique_id=763869918]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 100.0
+offset_top = 600.0
+offset_right = 400.0
+offset_bottom = 900.0
+script = ExtResource("4_lquwl")
+
+[node name="AimButton" type="Control" parent="HUD" unique_id=818670921]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 1520.0
+offset_top = 680.0
+offset_right = 1820.0
+offset_bottom = 980.0
+script = ExtResource("5_7mycd")
