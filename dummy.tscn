@@ -6,6 +6,7 @@
 size = Vector2(80, 80)
 
 [node name="Dummy" type="StaticBody2D" unique_id=1796559953]
+collision_layer = 2
 script = ExtResource("1_gtj52")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=384430747]
