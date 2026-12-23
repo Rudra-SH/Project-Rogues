@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://b5y1o8adt5bc4" path="res://dummy.tscn" id="2_0xm2m"]
 [ext_resource type="Script" uid="uid://dnurck8g5w1t" path="res://joystick.gd" id="4_lquwl"]
 [ext_resource type="Script" uid="uid://m3oivterqr31" path="res://aim_button.gd" id="5_7mycd"]
+[ext_resource type="PackedScene" uid="uid://utfo2qxeckug" path="res://bot.tscn" id="6_7mycd"]
 
 [node name="Main" type="Node2D" unique_id=349569027]
 script = ExtResource("1_h2yge")
@@ -59,3 +60,7 @@ offset_top = 680.0
 offset_right = 1820.0
 offset_bottom = 980.0
 script = ExtResource("5_7mycd")
+
+[node name="Bot" parent="." unique_id=605181646 instance=ExtResource("6_7mycd")]
+position = Vector2(1400, 540)
+projectile_speed = 1000.0
