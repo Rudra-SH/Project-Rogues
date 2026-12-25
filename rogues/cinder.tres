@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RogueStats" format=3 uid="uid://brj8c6h2oojx6"]
+
+[ext_resource type="Script" uid="uid://cocgvnt71pikt" path="res://rogue_stats.gd" id="1_584go"]
+
+[resource]
+script = ExtResource("1_584go")
+rogue_name = "Cinder"
+element = 0
+max_health = 70.0
+speed = 540.0
+damage = 28.0
+max_ammo = 2
+reload_time = 2.0
+shot_cooldown = 0.4
+projectile_speed = 1600.0
+projectile_range = 1300.0
+projectile_scale = 0.8
+metadata/_custom_type_script = "uid://cocgvnt71pikt"

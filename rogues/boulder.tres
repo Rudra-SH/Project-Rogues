@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RogueStats" format=3 uid="uid://b63x7ljo8hvt3"]
+
+[ext_resource type="Script" uid="uid://cocgvnt71pikt" path="res://rogue_stats.gd" id="1_6gly8"]
+
+[resource]
+script = ExtResource("1_6gly8")
+rogue_name = "Boulder"
+element = 3
+max_health = 200.0
+speed = 400.0
+damage = 7.0
+max_ammo = 5
+reload_time = 0.9
+shot_cooldown = 0.12
+projectile_speed = 800.0
+projectile_range = 500.0
+projectile_scale = 1.3
+metadata/_custom_type_script = "uid://cocgvnt71pikt"

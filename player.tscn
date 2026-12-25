@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" uid="uid://nhwjbplbqme7" path="res://player.gd" id="1_4flbx"]
 [ext_resource type="PackedScene" uid="uid://3tnyojjfkwk5" path="res://projectile.tscn" id="2_onrkg"]
+[ext_resource type="Resource" uid="uid://bny8qt8b8isek" path="res://rogues/tide.tres" id="3_2hs0m"]
+[ext_resource type="Script" uid="uid://cocgvnt71pikt" path="res://rogue_stats.gd" id="4_1jxqw"]
+[ext_resource type="Resource" uid="uid://brj8c6h2oojx6" path="res://rogues/cinder.tres" id="5_dw050"]
+[ext_resource type="Resource" uid="uid://b63x7ljo8hvt3" path="res://rogues/boulder.tres" id="6_b26j0"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sh265"]
 size = Vector2(64, 64)
@@ -11,10 +15,8 @@ position = Vector2(960, 540)
 collision_layer = 2
 script = ExtResource("1_4flbx")
 projectile_scene = ExtResource("2_onrkg")
-max_ammo = 2
-reload_time = 2.0
-shot_cooldown = 0.15
-damage = 15.0
+stats = ExtResource("3_2hs0m")
+roster = Array[ExtResource("4_1jxqw")]([ExtResource("3_2hs0m"), ExtResource("5_dw050"), ExtResource("6_b26j0")])
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1794890484]
 offset_left = -32.0

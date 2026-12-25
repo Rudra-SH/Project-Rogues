@@ -5,11 +5,12 @@ var direction = Vector2.RIGHT
 var damage: float = 10.0
 var element: Element.Type = Element.Type.WATER
 var team: String = "player"
+var lifetime: float = 1.5
 
 func _ready():
 	$ColorRect.color = Element.get_color(element)
 	body_entered.connect(_on_body_entered)
-	await get_tree().create_timer(1.5).timeout
+	await get_tree().create_timer(lifetime).timeout
 	queue_free()
 
 func _physics_process(delta):
