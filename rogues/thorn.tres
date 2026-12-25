@@ -11,5 +11,6 @@ speed = 480.0
 damage = 18.0
 reload_time = 2.2
 shot_cooldown = 0.5
+projectile_range = 450.0
 attack_type = 1
 metadata/_custom_type_script = "uid://cocgvnt71pikt"
