@@ -2,20 +2,28 @@ extends CharacterBody2D
 
 const PROJECTILE = preload("res://projectile.tscn")
 
-@export var element: Element.Type = Element.Type.FIRE
-@export var max_health: float = 100.0
-@export var speed: float = 280.0
-@export var preferred_distance: float = 450.0
-@export var shoot_range: float = 700.0
-@export var fire_interval: float = 1.2
-@export var damage: float = 8.0
-@export var projectile_speed: float = 600.0
+@export var stats: RogueStats
 @export var aim_error_degrees: float = 6.0
 
+var element: Element.Type
+var max_health: float
+var speed: float
+var damage: float
+var max_ammo: int
+var reload_time: float
+var shot_cooldown: float
+var projectile_speed: float
+var projectile_range: float
+var projectile_scale: float
+
 var health: float
-var strafe_dir: float = 1.0
-var strafe_timer: float = 0.0
-var fire_timer: float = 0.0
+var ammo: int
+var reload_progress := 0.0
+var cooldown_left := 0.0
+var strafe_dir := 1.0
+var strafe_timer := 0.0
+var preferred_distance := 450.0
+var shoot_range := 700.0
 
 @onready var bar = $ProgressBar
 @onready var label = $DamageLabel
@@ -24,17 +32,32 @@ var fire_timer: float = 0.0
 func _ready():
 	add_to_group("enemy")
 	add_to_group("bot")
+	if stats == null:
+		stats = RogueStats.new()
+	element = stats.element
+	max_health = stats.max_health
+	speed = stats.speed
+	damage = stats.damage
+	max_ammo = stats.max_ammo
+	reload_time = stats.reload_time
+	shot_cooldown = stats.shot_cooldown
+	projectile_speed = stats.projectile_speed
+	projectile_range = stats.projectile_range
+	projectile_scale = stats.projectile_scale
+	preferred_distance = projectile_range * 0.6
+	shoot_range = projectile_range * 0.9
 	health = max_health
+	ammo = max_ammo
 	bar.max_value = max_health
 	bar.value = health
 	rect.color = Element.get_color(element)
 	label.text = ""
-	fire_timer = fire_interval
 
 func _physics_process(delta):
 	if get_tree().current_scene.get("round_over"):
 		velocity = Vector2.ZERO
 		return
+
 	var target = get_tree().get_first_node_in_group("player")
 	if target == null:
 		velocity = Vector2.ZERO
@@ -59,9 +82,18 @@ func _physics_process(delta):
 	velocity = move.normalized() * speed
 	move_and_slide()
 
-	fire_timer -= delta
-	if fire_timer <= 0.0 and dist <= shoot_range:
-		fire_timer = fire_interval
+	cooldown_left = maxf(cooldown_left - delta, 0.0)
+	if ammo < max_ammo:
+		reload_progress += delta
+		if reload_progress >= reload_time:
+			ammo += 1
+			reload_progress = 0.0
+	else:
+		reload_progress = 0.0
+
+	if cooldown_left <= 0.0 and ammo > 0 and dist <= shoot_range:
+		ammo -= 1
+		cooldown_left = shot_cooldown + randf_range(0.1, 0.5)
 		shoot(dir_to)
 
 func shoot(dir: Vector2):
@@ -71,6 +103,8 @@ func shoot(dir: Vector2):
 	p.team = "enemy"
 	p.damage = damage
 	p.speed = projectile_speed
+	p.lifetime = projectile_range / projectile_speed
+	p.scale = Vector2.ONE * projectile_scale
 	p.direction = dir.rotated(deg_to_rad(randf_range(-aim_error_degrees, aim_error_degrees)))
 	get_tree().current_scene.add_child(p)
 

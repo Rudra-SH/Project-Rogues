@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://dnurck8g5w1t" path="res://joystick.gd" id="4_lquwl"]
 [ext_resource type="Script" uid="uid://m3oivterqr31" path="res://aim_button.gd" id="5_7mycd"]
 [ext_resource type="PackedScene" uid="uid://utfo2qxeckug" path="res://bot.tscn" id="6_7mycd"]
+[ext_resource type="Resource" uid="uid://b63x7ljo8hvt3" path="res://rogues/boulder.tres" id="7_5vw27"]
+[ext_resource type="Resource" uid="uid://brj8c6h2oojx6" path="res://rogues/cinder.tres" id="8_kek77"]
 
 [node name="Main" type="Node2D" unique_id=349569027]
 script = ExtResource("1_h2yge")
@@ -14,32 +16,26 @@ script = ExtResource("1_h2yge")
 
 [node name="FireDummy" parent="." unique_id=1796559953 instance=ExtResource("2_0xm2m")]
 position = Vector2(1500, 150)
-shoots = true
 
 [node name="WaterDummy" parent="." unique_id=1932124552 instance=ExtResource("2_0xm2m")]
 position = Vector2(1500, 300)
 element = 1
-shoots = true
 
 [node name="WindDummy" parent="." unique_id=1789721207 instance=ExtResource("2_0xm2m")]
 position = Vector2(1500, 450)
 element = 2
-shoots = true
 
 [node name="EarthDummy" parent="." unique_id=1284238769 instance=ExtResource("2_0xm2m")]
 position = Vector2(1500, 600)
 element = 3
-shoots = true
 
 [node name="JungleDummy" parent="." unique_id=742103970 instance=ExtResource("2_0xm2m")]
 position = Vector2(1500, 750)
 element = 4
-shoots = true
 
 [node name="ElectricDummy" parent="." unique_id=1452136261 instance=ExtResource("2_0xm2m")]
 position = Vector2(1500, 900)
 element = 5
-shoots = true
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1555559599]
 
@@ -79,5 +75,11 @@ offset_bottom = 720.0
 text = "Play again"
 
 [node name="Bot" parent="." unique_id=605181646 instance=ExtResource("6_7mycd")]
-position = Vector2(1400, 540)
-projectile_speed = 1000.0
+position = Vector2(1400, 300)
+stats = ExtResource("7_5vw27")
+aim_error_degrees = 10.0
+
+[node name="Bot2" parent="." unique_id=2017479528 instance=ExtResource("6_7mycd")]
+position = Vector2(1400, 700)
+stats = ExtResource("8_kek77")
+aim_error_degrees = 15.0
