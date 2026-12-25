@@ -46,7 +46,7 @@ func _ready():
 	projectile_speed = stats.projectile_speed
 	projectile_range = stats.projectile_range
 	projectile_scale = stats.projectile_scale
-	preferred_distance = projectile_range * 0.6
+	preferred_distance = projectile_range * 0.7
 	shoot_range = projectile_range * 0.9
 	health = max_health
 	ammo = max_ammo

@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_80l2y")
 rogue_name = "Tide"
-projectile_range = 900.0
+projectile_range = 480.0
 metadata/_custom_type_script = "uid://cocgvnt71pikt"

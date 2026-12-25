@@ -22,7 +22,7 @@ var ammo: int
 var reload_progress := 0.0
 var cooldown_left := 0.0
 var dead := false
-var facing := Vector2.RIGHT
+var facing := Vector2.UP
 var joystick = null
 var aim_button = null
 
@@ -108,9 +108,20 @@ func _on_aim_fired(dir: Vector2):
 	try_shoot(dir)
 
 func auto_aim_direction() -> Vector2:
-	var target = Teams.nearest_enemy(self, "rogue", projectile_range)
-	if target:
-		return (target.global_position - global_position).normalized()
+	var view: Rect2 = get_viewport_transform().affine_inverse() * get_viewport_rect()
+	var best = null
+	var best_dist := projectile_range
+	for n in get_tree().get_nodes_in_group("rogue"):
+		if n == self or n.is_queued_for_deletion() or n.get("team") == team:
+			continue
+		if not view.has_point(n.global_position):
+			continue
+		var d := global_position.distance_to(n.global_position)
+		if d < best_dist:
+			best_dist = d
+			best = n
+	if best:
+		return (best.global_position - global_position).normalized()
 	return facing
 
 func try_shoot(direction: Vector2):
