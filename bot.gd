@@ -23,6 +23,7 @@ var fire_timer: float = 0.0
 
 func _ready():
 	add_to_group("enemy")
+	add_to_group("bot")
 	health = max_health
 	bar.max_value = max_health
 	bar.value = health
@@ -31,6 +32,9 @@ func _ready():
 	fire_timer = fire_interval
 
 func _physics_process(delta):
+	if get_tree().current_scene.get("round_over"):
+		velocity = Vector2.ZERO
+		return
 	var target = get_tree().get_first_node_in_group("player")
 	if target == null:
 		velocity = Vector2.ZERO

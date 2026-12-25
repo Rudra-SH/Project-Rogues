@@ -16,6 +16,8 @@ func _physics_process(delta):
 	position += direction * speed * delta
 
 func _on_body_entered(body):
+	if get_tree().current_scene.get("round_over"):
+		return
 	if body.is_in_group(team):
 		return
 	if body.has_method("take_damage"):

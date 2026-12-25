@@ -61,6 +61,23 @@ offset_right = 1820.0
 offset_bottom = 980.0
 script = ExtResource("5_7mycd")
 
+[node name="MessageLabel" type="Label" parent="HUD" unique_id=284670105]
+offset_left = 460.0
+offset_top = 380.0
+offset_right = 500.0
+offset_bottom = 403.0
+theme_override_font_sizes/font_size = 120
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RestartButton" type="Button" parent="HUD" unique_id=1841069236]
+visible = false
+offset_left = 810.0
+offset_top = 620.0
+offset_right = 1110.0
+offset_bottom = 720.0
+text = "Play again"
+
 [node name="Bot" parent="." unique_id=605181646 instance=ExtResource("6_7mycd")]
 position = Vector2(1400, 540)
 projectile_speed = 1000.0

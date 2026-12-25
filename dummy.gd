@@ -26,6 +26,8 @@ func _ready():
 		add_child(t)
 
 func shoot():
+	if get_tree().current_scene.get("round_over"):
+		return
 	var target = get_tree().get_first_node_in_group("player")
 	if target == null:
 		return

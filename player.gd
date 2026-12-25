@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+signal died
+var dead := false
 const SPEED = 500.0
 const AUTO_AIM_RANGE = 900.0
 @export var projectile_scene: PackedScene
@@ -44,6 +46,10 @@ func _unhandled_input(event):
 			$ColorRect.color = Element.get_color(element)
 
 func _physics_process(delta):
+	if get_tree().current_scene.get("round_over"):
+		velocity = Vector2.ZERO
+		queue_redraw()
+		return
 	var dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if joystick and joystick.output != Vector2.ZERO:
 		dir = joystick.output.normalized()
@@ -83,9 +89,17 @@ func auto_aim_direction() -> Vector2:
 	if best:
 		return (best.global_position - global_position).normalized()
 	return facing
+	
+func _die():
+	dead = true
+	remove_from_group("player")
+	visible = false
+	$CollisionShape2D.set_deferred("disabled", true)
+	set_physics_process(false)
+	died.emit()
 
 func try_shoot(direction: Vector2):
-	if cooldown_left > 0.0 or ammo <= 0:
+	if dead or get_tree().current_scene.get("round_over") or cooldown_left > 0.0 or ammo <= 0:
 		return
 	ammo -= 1
 	cooldown_left = shot_cooldown
@@ -116,6 +130,8 @@ func _draw():
 			draw_rect(Rect2(x, 42, bar_w * fill, 6), Color.GRAY)
 
 func take_damage(amount: float, multiplier: float = 1.0):
+	if dead:
+		return
 	health -= amount
 	bar.value = health
 	label.text = "-%d  x%.2f" % [int(round(amount)), multiplier]
@@ -126,4 +142,4 @@ func take_damage(amount: float, multiplier: float = 1.0):
 	else:
 		label.modulate = Color.WHITE
 	if health <= 0:
-		get_tree().call_deferred("reload_current_scene")
+		_die()
