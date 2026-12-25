@@ -12,3 +12,9 @@ extends Resource
 @export var projectile_speed: float = 1000.0
 @export var projectile_range: float = 1500.0
 @export var projectile_scale: float = 1.0
+
+enum AttackType { STRAIGHT, THROWN }
+
+@export var attack_type: AttackType = AttackType.STRAIGHT
+@export var splash_radius: float = 110.0
+@export var flight_time: float = 0.9

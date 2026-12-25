@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://utfo2qxeckug" path="res://bot.tscn" id="6_7mycd"]
 [ext_resource type="Resource" uid="uid://b63x7ljo8hvt3" path="res://rogues/boulder.tres" id="7_5vw27"]
 [ext_resource type="Resource" uid="uid://brj8c6h2oojx6" path="res://rogues/cinder.tres" id="8_kek77"]
+[ext_resource type="Resource" uid="uid://b80ud6g07q7xx" path="res://rogues/thorn.tres" id="9_kek77"]
 
 [node name="Main" type="Node2D" unique_id=349569027]
 script = ExtResource("1_h2yge")
@@ -83,6 +84,11 @@ aim_error_degrees = 10.0
 [node name="Bot2" parent="." unique_id=2017479528 instance=ExtResource("6_7mycd")]
 position = Vector2(600, 200)
 stats = ExtResource("8_kek77")
+aim_error_degrees = 15.0
+
+[node name="Bot4" parent="." unique_id=1363434522 instance=ExtResource("6_7mycd")]
+position = Vector2(600, 200)
+stats = ExtResource("9_kek77")
 aim_error_degrees = 15.0
 
 [node name="Bot3" parent="." unique_id=1586296526 instance=ExtResource("6_7mycd")]

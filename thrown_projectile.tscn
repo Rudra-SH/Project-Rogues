@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://col6r0mkhhdft"]
+
+[ext_resource type="Script" uid="uid://dpotstjgu1tv7" path="res://thrown_projectile.gd" id="1_dqdad"]
+
+[node name="ThrownProjectile" type="Node2D" unique_id=1234690870]
+script = ExtResource("1_dqdad")

@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://cocgvnt71pikt" path="res://rogue_stats.gd" id="4_1jxqw"]
 [ext_resource type="Resource" uid="uid://brj8c6h2oojx6" path="res://rogues/cinder.tres" id="5_dw050"]
 [ext_resource type="Resource" uid="uid://b63x7ljo8hvt3" path="res://rogues/boulder.tres" id="6_b26j0"]
+[ext_resource type="Resource" uid="uid://b80ud6g07q7xx" path="res://rogues/thorn.tres" id="7_1jxqw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sh265"]
 size = Vector2(64, 64)
@@ -16,7 +17,7 @@ collision_layer = 2
 script = ExtResource("1_4flbx")
 projectile_scene = ExtResource("2_onrkg")
 stats = ExtResource("3_2hs0m")
-roster = Array[ExtResource("4_1jxqw")]([ExtResource("3_2hs0m"), ExtResource("5_dw050"), ExtResource("6_b26j0")])
+roster = Array[ExtResource("4_1jxqw")]([ExtResource("3_2hs0m"), ExtResource("5_dw050"), ExtResource("6_b26j0"), ExtResource("7_1jxqw")])
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1794890484]
 offset_left = -32.0

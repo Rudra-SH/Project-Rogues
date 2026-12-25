@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RogueStats" format=3 uid="uid://b80ud6g07q7xx"]
+
+[ext_resource type="Script" uid="uid://cocgvnt71pikt" path="res://rogue_stats.gd" id="1_l21wt"]
+
+[resource]
+script = ExtResource("1_l21wt")
+rogue_name = "Thorn"
+element = 4
+max_health = 90.0
+speed = 480.0
+damage = 18.0
+reload_time = 2.2
+shot_cooldown = 0.5
+attack_type = 1
+metadata/_custom_type_script = "uid://cocgvnt71pikt"

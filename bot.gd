@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 const PROJECTILE = preload("res://projectile.tscn")
+const THROWN = preload("res://thrown_projectile.tscn")
 
 @export var stats: RogueStats
 @export var aim_error_degrees: float = 6.0
@@ -16,6 +17,9 @@ var shot_cooldown: float
 var projectile_speed: float
 var projectile_range: float
 var projectile_scale: float
+var attack_type: int
+var splash_radius: float 
+var flight_time: float
 
 var health: float
 var ammo: int
@@ -48,6 +52,9 @@ func _ready():
 	projectile_scale = stats.projectile_scale
 	preferred_distance = projectile_range * 0.7
 	shoot_range = projectile_range * 0.9
+	attack_type = stats.attack_type 
+	splash_radius = stats.splash_radius 
+	flight_time = stats.flight_time
 	health = max_health
 	ammo = max_ammo
 	bar.max_value = max_health
@@ -100,7 +107,10 @@ func _physics_process(delta):
 	if cooldown_left <= 0.0 and ammo > 0 and dist <= shoot_range:
 		ammo -= 1
 		cooldown_left = shot_cooldown + randf_range(0.1, 0.5)
-		shoot(dir_to)
+		if attack_type == RogueStats.AttackType.THROWN:
+			throw_at(target)
+		else:
+			shoot(dir_to)
 		
 func _draw():
 	draw_arc(Vector2.ZERO, 50.0, 0, TAU, 32, Color.DODGER_BLUE if team == "blue" else Color.RED, 4.0)
@@ -116,6 +126,25 @@ func shoot(dir: Vector2):
 	p.scale = Vector2.ONE * projectile_scale
 	p.direction = dir.rotated(deg_to_rad(randf_range(-aim_error_degrees, aim_error_degrees)))
 	get_tree().current_scene.add_child(p)
+	
+func throw_at(target: Node2D):
+	var v = target.get("velocity")
+	if v == null:
+		v = Vector2.ZERO
+	var point: Vector2 = target.global_position + v * flight_time * 0.5
+	point += Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 40.0
+	var to = point - global_position
+	if to.length() > projectile_range:
+		point = global_position + to.normalized() * projectile_range
+	var th = THROWN.instantiate()
+	th.global_position = global_position
+	th.target = point
+	th.element = element
+	th.team = team
+	th.damage = damage
+	th.radius = splash_radius
+	th.flight_time = flight_time
+	get_tree().current_scene.add_child(th)
 
 func take_damage(amount: float, multiplier: float = 1.0):
 	health -= amount
