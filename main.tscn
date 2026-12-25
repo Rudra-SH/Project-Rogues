@@ -13,6 +13,7 @@
 script = ExtResource("1_h2yge")
 
 [node name="Player" parent="." unique_id=596386322 instance=ExtResource("1_ig7tw")]
+position = Vector2(300, 300)
 
 [node name="FireDummy" parent="." unique_id=1796559953 instance=ExtResource("2_0xm2m")]
 position = Vector2(1500, 150)
@@ -83,3 +84,9 @@ aim_error_degrees = 10.0
 position = Vector2(1400, 700)
 stats = ExtResource("8_kek77")
 aim_error_degrees = 15.0
+
+[node name="Bot3" parent="." unique_id=1586296526 instance=ExtResource("6_7mycd")]
+position = Vector2(300, 700)
+stats = ExtResource("7_5vw27")
+aim_error_degrees = 15.0
+team = "blue"

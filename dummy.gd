@@ -4,6 +4,8 @@ extends StaticBody2D
 @export var max_health: float = 100.0
 @export var shoots: bool = false
 @export var fire_interval: float = 1.5
+@export var team: String = "red"
+
 const PROJECTILE = preload("res://projectile.tscn")
 var health: float
 
@@ -12,7 +14,7 @@ var health: float
 @onready var rect = $ColorRect
 
 func _ready():
-	add_to_group("enemy")
+	add_to_group("rogue")
 	health = max_health
 	bar.max_value = max_health
 	bar.value = health
@@ -28,13 +30,13 @@ func _ready():
 func shoot():
 	if get_tree().current_scene.get("round_over"):
 		return
-	var target = get_tree().get_first_node_in_group("player")
+	var target = Teams.nearest_enemy(self, "fighter")
 	if target == null:
 		return
 	var p = PROJECTILE.instantiate()
 	p.global_position = global_position
 	p.element = element
-	p.team = "enemy"
+	p.team = team
 	p.damage = 8.0
 	p.speed = 500.0
 	p.direction = (target.global_position - global_position).normalized()

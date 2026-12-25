@@ -8,10 +8,10 @@ var round_over := false
 func _ready():
 	restart_button.visible = false
 	restart_button.pressed.connect(_on_restart_pressed)
-	var player = get_tree().get_first_node_in_group("player")
-	if player:
-		player.died.connect(_on_player_died)
 	_start_round()
+	
+func _draw():
+	draw_rect(Arena.BOUNDS, Color(1, 1, 1, 0.3), false, 4.0)
 
 func _start_round():
 	get_tree().paused = true
@@ -26,11 +26,9 @@ func _process(_delta):
 		get_tree().reload_current_scene()
 	if round_over:
 		return
-	if get_tree().get_nodes_in_group("bot").is_empty():
+	if Teams.count_alive(get_tree(), "red") == 0:
 		_end_round("YOU WIN!")
-
-func _on_player_died():
-	if not round_over:
+	elif Teams.count_alive(get_tree(), "blue") == 0:
 		_end_round("YOU LOSE")
 
 func _end_round(text: String):

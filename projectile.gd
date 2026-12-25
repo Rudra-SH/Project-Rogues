@@ -19,7 +19,7 @@ func _physics_process(delta):
 func _on_body_entered(body):
 	if get_tree().current_scene.get("round_over"):
 		return
-	if body.is_in_group(team):
+	if body.get("team") == team:
 		return
 	if body.has_method("take_damage"):
 		var mult = Element.get_multiplier(element, body.element)

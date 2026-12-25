@@ -4,6 +4,7 @@ const PROJECTILE = preload("res://projectile.tscn")
 
 @export var stats: RogueStats
 @export var aim_error_degrees: float = 6.0
+@export var team: String = "red"
 
 var element: Element.Type
 var max_health: float
@@ -30,8 +31,9 @@ var shoot_range := 700.0
 @onready var rect = $ColorRect
 
 func _ready():
-	add_to_group("enemy")
-	add_to_group("bot")
+	add_to_group("rogue")
+	add_to_group("fighter")
+	queue_redraw()
 	if stats == null:
 		stats = RogueStats.new()
 	element = stats.element
@@ -58,7 +60,7 @@ func _physics_process(delta):
 		velocity = Vector2.ZERO
 		return
 
-	var target = get_tree().get_first_node_in_group("player")
+	var target = Teams.nearest_enemy(self)
 	if target == null:
 		velocity = Vector2.ZERO
 		return
@@ -78,9 +80,13 @@ func _physics_process(delta):
 		strafe_dir = [-1.0, 1.0].pick_random()
 		strafe_timer = randf_range(0.8, 2.0)
 	move += dir_to.orthogonal() * strafe_dir * 0.6
+	
+	if not Arena.BOUNDS.grow(-160.0).has_point(global_position):
+		move += (Arena.BOUNDS.get_center() - global_position).normalized() * 1.2
 
 	velocity = move.normalized() * speed
 	move_and_slide()
+	global_position = Arena.clamp_pos(global_position)
 
 	cooldown_left = maxf(cooldown_left - delta, 0.0)
 	if ammo < max_ammo:
@@ -95,12 +101,15 @@ func _physics_process(delta):
 		ammo -= 1
 		cooldown_left = shot_cooldown + randf_range(0.1, 0.5)
 		shoot(dir_to)
+		
+func _draw():
+	draw_arc(Vector2.ZERO, 50.0, 0, TAU, 32, Color.DODGER_BLUE if team == "blue" else Color.RED, 4.0)
 
 func shoot(dir: Vector2):
 	var p = PROJECTILE.instantiate()
 	p.global_position = global_position
 	p.element = element
-	p.team = "enemy"
+	p.team = team
 	p.damage = damage
 	p.speed = projectile_speed
 	p.lifetime = projectile_range / projectile_speed

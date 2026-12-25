@@ -2,8 +2,6 @@ extends CharacterBody2D
 
 signal died
 
-const AUTO_AIM_RANGE = 900.0
-
 @export var projectile_scene: PackedScene
 @export var stats: RogueStats
 @export var roster: Array[RogueStats] = []
@@ -28,11 +26,15 @@ var facing := Vector2.RIGHT
 var joystick = null
 var aim_button = null
 
+var team := "blue"
+
 @onready var bar = $ProgressBar
 @onready var label = $DamageLabel
 
 func _ready():
 	add_to_group("player")
+	add_to_group("rogue")
+	add_to_group("fighter")
 	if stats == null:
 		stats = RogueStats.new()
 	apply_stats(stats)
@@ -81,6 +83,7 @@ func _physics_process(delta):
 		dir = joystick.output.normalized()
 	velocity = dir * speed
 	move_and_slide()
+	global_position = Arena.clamp_pos(global_position)
 	if dir != Vector2.ZERO:
 		facing = dir.normalized()
 
@@ -105,15 +108,9 @@ func _on_aim_fired(dir: Vector2):
 	try_shoot(dir)
 
 func auto_aim_direction() -> Vector2:
-	var best = null
-	var best_dist = projectile_range
-	for e in get_tree().get_nodes_in_group("enemy"):
-		var d = global_position.distance_to(e.global_position)
-		if d < best_dist:
-			best_dist = d
-			best = e
-	if best:
-		return (best.global_position - global_position).normalized()
+	var target = Teams.nearest_enemy(self, "rogue", projectile_range)
+	if target:
+		return (target.global_position - global_position).normalized()
 	return facing
 
 func try_shoot(direction: Vector2):
@@ -127,7 +124,7 @@ func shoot(direction: Vector2):
 	var p = projectile_scene.instantiate()
 	p.global_position = global_position
 	p.element = element
-	p.team = "player"
+	p.team = team
 	p.direction = direction
 	p.damage = damage
 	p.speed = projectile_speed
@@ -136,6 +133,7 @@ func shoot(direction: Vector2):
 	get_tree().current_scene.add_child(p)
 
 func _draw():
+	draw_arc(Vector2.ZERO, 50.0, 0, TAU, 32, Color.DODGER_BLUE if team == "blue" else Color.RED, 4.0)
 	if aim_button and aim_button.aiming:
 		var width = 24.0 * projectile_scale
 		draw_line(Vector2.ZERO, aim_button.aim_dir * projectile_range, Color(1, 1, 1, 0.3), width)
@@ -154,6 +152,8 @@ func _draw():
 func _die():
 	dead = true
 	remove_from_group("player")
+	remove_from_group("rogue")
+	remove_from_group("fighter")
 	visible = false
 	$CollisionShape2D.set_deferred("disabled", true)
 	set_physics_process(false)
