@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RogueStats" format=3 uid="uid://bm8uiraoli6tg"]
+
+[ext_resource type="Script" uid="uid://cocgvnt71pikt" path="res://rogue_stats.gd" id="1_t6ff7"]
+
+[resource]
+script = ExtResource("1_t6ff7")
+rogue_name = "Spark"
+element = 5
+speed = 520.0
+damage = 24.0
+reload_time = 2.0
+shot_cooldown = 0.4
+projectile_range = 360.0
+attack_type = 1
+splash_radius = 80.0
+throw_style = 1
+throw_speed = 700.0
+arc_height = 30.0
+metadata/_custom_type_script = "uid://cocgvnt71pikt"

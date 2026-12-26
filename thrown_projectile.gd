@@ -1,8 +1,9 @@
+class_name ThrownProjectile
 extends Node2D
 
-const ARC_HEIGHT := 140.0
 const BODY_RADIUS := 24.0
 const BOOM_TIME := 0.3
+const WARN_TIME := 0.35
 
 var target := Vector2.ZERO
 var element: Element.Type = Element.Type.JUNGLE
@@ -10,11 +11,31 @@ var team := "blue"
 var damage := 15.0
 var radius := 110.0
 var flight_time := 0.9
+var arc_height := 140.0
 
 var start := Vector2.ZERO
 var t := 0.0
 var landed := false
 var boom_t := 0.0
+
+static func spawn(thrower: Node2D, point: Vector2, s: RogueStats, team_name: String) -> void:
+	var to: Vector2 = point - thrower.global_position
+	if to.length() > s.projectile_range:
+		point = thrower.global_position + to.normalized() * s.projectile_range
+	var dist: float = thrower.global_position.distance_to(point)
+	var th = load("res://thrown_projectile.tscn").instantiate()
+	th.global_position = thrower.global_position
+	th.target = point
+	th.element = s.element
+	th.team = team_name
+	th.damage = s.damage
+	th.radius = s.splash_radius
+	th.arc_height = s.arc_height
+	if s.throw_style == RogueStats.ThrowStyle.BOWL:
+		th.flight_time = maxf(dist / s.throw_speed, 0.2)
+	else:
+		th.flight_time = s.flight_time
+	thrower.get_tree().current_scene.add_child(th)
 
 func _ready():
 	start = global_position
@@ -48,13 +69,16 @@ func _land():
 
 func _draw():
 	var col = Element.get_color(element)
-	var local_target = to_local(target)
 	if not landed:
-		draw_circle(local_target, radius, Color(col, 0.15))
-		draw_arc(local_target, radius, 0, TAU, 40, Color(col, 0.8), 3.0)
-		draw_arc(local_target, radius * t, 0, TAU, 40, Color(col, 0.5), 2.0)
-		draw_circle(Vector2.ZERO, 8.0, Color(0, 0, 0, 0.3))
-		draw_circle(Vector2(0, -sin(PI * t) * ARC_HEIGHT), 18.0, col)
+		var height := sin(PI * t)
+		var seconds_left := flight_time * (1.0 - t)
+		if WARN_TIME > 0.0 and seconds_left <= WARN_TIME:
+			var a := 1.0 - seconds_left / WARN_TIME
+			var local_target := to_local(target)
+			draw_circle(local_target, radius, Color(col, 0.12 * a))
+			draw_arc(local_target, radius, 0, TAU, 40, Color(col, 0.7 * a), 3.0)
+		draw_circle(Vector2.ZERO, 22.0 - 12.0 * height, Color(0, 0, 0, 0.35 - 0.2 * height))
+		draw_circle(Vector2(0, -height * arc_height), 14.0 + 10.0 * height, col)
 	else:
-		var k = boom_t / BOOM_TIME
+		var k := boom_t / BOOM_TIME
 		draw_circle(Vector2.ZERO, radius * (0.6 + 0.4 * k), Color(col, 0.5 * (1.0 - k)))

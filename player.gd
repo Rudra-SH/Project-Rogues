@@ -6,7 +6,6 @@ signal died
 @export var stats: RogueStats
 @export var roster: Array[RogueStats] = []
 
-const THROWN = preload("res://thrown_projectile.tscn")
 const MIN_THROW_RANGE := 120.0
 
 var attack_type: int
@@ -159,18 +158,7 @@ func try_throw(point: Vector2):
 		return
 	ammo -= 1
 	cooldown_left = shot_cooldown
-	var to = point - global_position
-	if to.length() > projectile_range:
-		point = global_position + to.normalized() * projectile_range
-	var th = THROWN.instantiate()
-	th.global_position = global_position
-	th.target = point
-	th.element = element
-	th.team = team
-	th.damage = damage
-	th.radius = splash_radius
-	th.flight_time = flight_time
-	get_tree().current_scene.add_child(th)
+	ThrownProjectile.spawn(self, point, stats, team)
 
 func try_shoot(direction: Vector2):
 	if dead or get_tree().current_scene.get("round_over") or cooldown_left > 0.0 or ammo <= 0:
@@ -196,7 +184,13 @@ func _draw():
 	if aim_button and aim_button.aiming:
 		if attack_type == RogueStats.AttackType.THROWN:
 			var dist = lerpf(MIN_THROW_RANGE, projectile_range, aim_button.aim_strength)
-			var p = aim_button.aim_dir * dist
+			var p: Vector2 = aim_button.aim_dir * dist
+			draw_line(Vector2.ZERO, p, Color(1, 1, 1, 0.15), 2.0)
+			var pts := PackedVector2Array()
+			for i in 25:
+				var k := i / 24.0
+				pts.append(p * k + Vector2(0, -sin(PI * k) * stats.arc_height))
+			draw_polyline(pts, Color(1, 1, 1, 0.6), 3.0)
 			draw_circle(p, splash_radius, Color(1, 1, 1, 0.12))
 			draw_arc(p, splash_radius, 0, TAU, 40, Color(1, 1, 1, 0.7), 4.0)
 		else:

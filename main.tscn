@@ -3,11 +3,14 @@
 [ext_resource type="Script" uid="uid://cpdiadft4ghdr" path="res://main.gd" id="1_h2yge"]
 [ext_resource type="PackedScene" uid="uid://gfp5gishwxqm" path="res://player.tscn" id="1_ig7tw"]
 [ext_resource type="PackedScene" uid="uid://b5y1o8adt5bc4" path="res://dummy.tscn" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://cocgvnt71pikt" path="res://rogue_stats.gd" id="3_dg77c"]
 [ext_resource type="Script" uid="uid://dnurck8g5w1t" path="res://joystick.gd" id="4_lquwl"]
+[ext_resource type="Resource" uid="uid://bny8qt8b8isek" path="res://rogues/tide.tres" id="4_ycdy4"]
 [ext_resource type="Script" uid="uid://m3oivterqr31" path="res://aim_button.gd" id="5_7mycd"]
 [ext_resource type="PackedScene" uid="uid://utfo2qxeckug" path="res://bot.tscn" id="6_7mycd"]
 [ext_resource type="Resource" uid="uid://b63x7ljo8hvt3" path="res://rogues/boulder.tres" id="7_5vw27"]
 [ext_resource type="Resource" uid="uid://brj8c6h2oojx6" path="res://rogues/cinder.tres" id="8_kek77"]
+[ext_resource type="Resource" uid="uid://bm8uiraoli6tg" path="res://rogues/spark.tres" id="8_w48qg"]
 [ext_resource type="Resource" uid="uid://b80ud6g07q7xx" path="res://rogues/thorn.tres" id="9_kek77"]
 
 [node name="Main" type="Node2D" unique_id=349569027]
@@ -15,6 +18,7 @@ script = ExtResource("1_h2yge")
 
 [node name="Player" parent="." unique_id=596386322 instance=ExtResource("1_ig7tw")]
 position = Vector2(600, 2200)
+roster = Array[ExtResource("3_dg77c")]([ExtResource("4_ycdy4"), ExtResource("8_kek77"), ExtResource("7_5vw27"), ExtResource("9_kek77"), ExtResource("8_w48qg")])
 
 [node name="FireDummy" parent="." unique_id=1796559953 instance=ExtResource("2_0xm2m")]
 position = Vector2(1500, 150)
@@ -87,12 +91,18 @@ stats = ExtResource("8_kek77")
 aim_error_degrees = 15.0
 
 [node name="Bot4" parent="." unique_id=1363434522 instance=ExtResource("6_7mycd")]
-position = Vector2(600, 200)
+position = Vector2(900, 200)
 stats = ExtResource("9_kek77")
 aim_error_degrees = 15.0
 
 [node name="Bot3" parent="." unique_id=1586296526 instance=ExtResource("6_7mycd")]
 position = Vector2(300, 2200)
 stats = ExtResource("7_5vw27")
+aim_error_degrees = 15.0
+team = "blue"
+
+[node name="Bot5" parent="." unique_id=2104794023 instance=ExtResource("6_7mycd")]
+position = Vector2(900, 2200)
+stats = ExtResource("9_kek77")
 aim_error_degrees = 15.0
 team = "blue"

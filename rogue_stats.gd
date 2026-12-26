@@ -18,3 +18,9 @@ enum AttackType { STRAIGHT, THROWN }
 @export var attack_type: AttackType = AttackType.STRAIGHT
 @export var splash_radius: float = 110.0
 @export var flight_time: float = 0.9
+
+enum ThrowStyle { LOB, BOWL }
+
+@export var throw_style: ThrowStyle = ThrowStyle.LOB
+@export var throw_speed: float = 650.0
+@export var arc_height: float = 140.0

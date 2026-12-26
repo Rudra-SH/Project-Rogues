@@ -131,20 +131,13 @@ func throw_at(target: Node2D):
 	var v = target.get("velocity")
 	if v == null:
 		v = Vector2.ZERO
-	var point: Vector2 = target.global_position + v * flight_time * 0.5
+	var dist: float = global_position.distance_to(target.global_position)
+	var ft: float = stats.flight_time
+	if stats.throw_style == RogueStats.ThrowStyle.BOWL:
+		ft = maxf(dist / stats.throw_speed, 0.2)
+	var point: Vector2 = target.global_position + v * ft * 0.5
 	point += Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 40.0
-	var to = point - global_position
-	if to.length() > projectile_range:
-		point = global_position + to.normalized() * projectile_range
-	var th = THROWN.instantiate()
-	th.global_position = global_position
-	th.target = point
-	th.element = element
-	th.team = team
-	th.damage = damage
-	th.radius = splash_radius
-	th.flight_time = flight_time
-	get_tree().current_scene.add_child(th)
+	ThrownProjectile.spawn(self, point, stats, team)
 
 func take_damage(amount: float, multiplier: float = 1.0):
 	health -= amount
