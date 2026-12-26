@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://402mghq8gycc"]
+
+[ext_resource type="Script" uid="uid://cokjuhqlmc1co" path="res://altar.gd" id="1_hm6q3"]
+
+[node name="Altar" type="Node2D" unique_id=1635885199]
+script = ExtResource("1_hm6q3")

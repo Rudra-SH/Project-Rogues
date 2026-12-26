@@ -12,6 +12,7 @@
 [ext_resource type="Resource" uid="uid://brj8c6h2oojx6" path="res://rogues/cinder.tres" id="8_kek77"]
 [ext_resource type="Resource" uid="uid://bm8uiraoli6tg" path="res://rogues/spark.tres" id="8_w48qg"]
 [ext_resource type="Resource" uid="uid://b80ud6g07q7xx" path="res://rogues/thorn.tres" id="9_kek77"]
+[ext_resource type="PackedScene" uid="uid://402mghq8gycc" path="res://altar.tscn" id="13_ycdy4"]
 
 [node name="Main" type="Node2D" unique_id=349569027]
 script = ExtResource("1_h2yge")
@@ -80,6 +81,20 @@ offset_right = 1110.0
 offset_bottom = 720.0
 text = "Play again"
 
+[node name="ScoreLabel" type="Label" parent="HUD" unique_id=2127763053]
+offset_left = 460.0
+offset_top = 20.0
+offset_right = 1460.0
+offset_bottom = 80.0
+theme_override_font_sizes/font_size = 40
+
+[node name="RespawnLabel" type="Label" parent="HUD" unique_id=486757614]
+offset_left = 460.0
+offset_top = 250.0
+offset_right = 1460.0
+offset_bottom = 350.0
+theme_override_font_sizes/font_size = 64
+
 [node name="Bot" parent="." unique_id=605181646 instance=ExtResource("6_7mycd")]
 position = Vector2(300, 200)
 stats = ExtResource("7_5vw27")
@@ -106,3 +121,6 @@ position = Vector2(900, 2200)
 stats = ExtResource("9_kek77")
 aim_error_degrees = 15.0
 team = "blue"
+
+[node name="Altar" parent="." unique_id=1635885199 instance=ExtResource("13_ycdy4")]
+position = Vector2(960, 1200)

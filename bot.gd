@@ -7,6 +7,14 @@ const THROWN = preload("res://thrown_projectile.tscn")
 @export var aim_error_degrees: float = 6.0
 @export var team: String = "red"
 
+@export var respawn_time := 3.0
+@export var protect_time := 2.0
+var dead := false
+var spawn_pos := Vector2.ZERO
+var respawn_left := 0.0
+var protect_left := 0.0
+var last_damage_ms := -10000
+
 var element: Element.Type
 var max_health: float
 var speed: float
@@ -30,6 +38,8 @@ var strafe_timer := 0.0
 var preferred_distance := 450.0
 var shoot_range := 700.0
 
+var relics := 0
+
 @onready var bar = $ProgressBar
 @onready var label = $DamageLabel
 @onready var rect = $ColorRect
@@ -38,6 +48,7 @@ func _ready():
 	add_to_group("rogue")
 	add_to_group("fighter")
 	queue_redraw()
+	spawn_pos = global_position
 	if stats == null:
 		stats = RogueStats.new()
 	element = stats.element
@@ -61,8 +72,70 @@ func _ready():
 	bar.value = health
 	rect.color = Element.get_color(element)
 	label.text = ""
+	
+func _nearest_relic() -> Node2D:
+	var best: Node2D = null
+	var best_d := INF
+	for r in get_tree().get_nodes_in_group("relic"):
+		if r.is_queued_for_deletion():
+			continue
+		var d := global_position.distance_to(r.global_position)
+		if d < best_d:
+			best_d = d
+			best = r
+	return best
+	
+func _process(delta):
+	if dead:
+		respawn_left -= delta
+		if respawn_left <= 0.0:
+			_respawn()
+		return
+	if protect_left > 0.0:
+		protect_left = maxf(protect_left - delta, 0.0)
+		modulate.a = 0.35 if int(protect_left * 8.0) % 2 == 0 else 1.0
+		if protect_left == 0.0:
+			modulate.a = 1.0
+
+func _die():
+	dead = true
+	Relics.drop(self, relics)
+	relics = 0
+	remove_from_group("rogue")
+	remove_from_group("fighter")
+	visible = false
+	$CollisionShape2D.set_deferred("disabled", true)
+	velocity = Vector2.ZERO
+	respawn_left = respawn_time
+
+func _respawn():
+	dead = false
+	global_position = spawn_pos
+	health = max_health
+	bar.value = health
+	ammo = max_ammo
+	reload_progress = 0.0
+	cooldown_left = 0.0
+	relics = 0
+	label.text = ""
+	add_to_group("rogue")
+	add_to_group("fighter")
+	visible = true
+	$CollisionShape2D.set_deferred("disabled", false)
+	protect_left = protect_time
+	
+func _pick_goal() -> Vector2:
+	var altar = get_tree().get_first_node_in_group("altar")
+	var relic = _nearest_relic()
+	if altar and relics > 0 and (relics >= 2 or relic == null):
+		return altar.global_position
+	if relic and relics < Relics.MAX_CARRY:
+		return relic.global_position
+	return Vector2.INF
 
 func _physics_process(delta):
+	if dead:
+		return
 	if get_tree().current_scene.get("round_over"):
 		velocity = Vector2.ZERO
 		return
@@ -91,6 +164,12 @@ func _physics_process(delta):
 	if not Arena.BOUNDS.grow(-160.0).has_point(global_position):
 		move += (Arena.BOUNDS.get_center() - global_position).normalized() * 1.2
 
+	if dist > preferred_distance * 1.6:
+		var goal := _pick_goal()
+		if goal != Vector2.INF:
+			move = goal - global_position
+			move = Vector2.ZERO if move.length() < 40.0 else move.normalized()
+			
 	velocity = move.normalized() * speed
 	move_and_slide()
 	global_position = Arena.clamp_pos(global_position)
@@ -114,6 +193,8 @@ func _physics_process(delta):
 		
 func _draw():
 	draw_arc(Vector2.ZERO, 50.0, 0, TAU, 32, Color.DODGER_BLUE if team == "blue" else Color.RED, 4.0)
+	for i in relics:
+		draw_circle(Vector2(-16.0 + i * 16.0, 62.0), 6.0, Color.GOLD)
 
 func shoot(dir: Vector2):
 	var p = PROJECTILE.instantiate()
@@ -140,6 +221,9 @@ func throw_at(target: Node2D):
 	ThrownProjectile.spawn(self, point, stats, team)
 
 func take_damage(amount: float, multiplier: float = 1.0):
+	if dead or protect_left > 0.0:
+		return
+	last_damage_ms = Time.get_ticks_msec()
 	health -= amount
 	bar.value = health
 	label.text = "-%d  x%.2f" % [int(round(amount)), multiplier]
@@ -150,4 +234,4 @@ func take_damage(amount: float, multiplier: float = 1.0):
 	else:
 		label.modulate = Color.WHITE
 	if health <= 0:
-		queue_free()
+		_die()

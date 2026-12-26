@@ -6,6 +6,13 @@ signal died
 @export var stats: RogueStats
 @export var roster: Array[RogueStats] = []
 
+@export var respawn_time := 3.0
+@export var protect_time := 2.0
+var spawn_pos := Vector2.ZERO
+var respawn_left := 0.0
+var protect_left := 0.0
+var last_damage_ms := -10000
+
 const MIN_THROW_RANGE := 120.0
 
 var attack_type: int
@@ -30,8 +37,11 @@ var dead := false
 var facing := Vector2.UP
 var joystick = null
 var aim_button = null
+var spectate_target: Node2D = null
 
 var team := "blue"
+
+var relics := 0
 
 @onready var bar = $ProgressBar
 @onready var label = $DamageLabel
@@ -40,6 +50,7 @@ func _ready():
 	add_to_group("player")
 	add_to_group("rogue")
 	add_to_group("fighter")
+	spawn_pos = global_position
 	if stats == null:
 		stats = RogueStats.new()
 	apply_stats(stats)
@@ -207,20 +218,69 @@ func _draw():
 		elif i == ammo:
 			var fill = clampf(reload_progress / reload_time, 0.0, 1.0)
 			draw_rect(Rect2(x, 42, bar_w * fill, 6), Color.GRAY)
+	for i in relics:
+		draw_circle(Vector2(-16.0 + i * 16.0, 62.0), 6.0, Color.GOLD)
 
 func _die():
 	dead = true
+	Relics.drop(self, relics)
+	relics = 0
 	remove_from_group("player")
 	remove_from_group("rogue")
 	remove_from_group("fighter")
 	visible = false
 	$CollisionShape2D.set_deferred("disabled", true)
 	set_physics_process(false)
+	$Camera2D.top_level = true
+	$Camera2D.global_position = global_position
+	respawn_left = respawn_time
 	died.emit()
 
-func take_damage(amount: float, multiplier: float = 1.0):
+func _respawn():
+	dead = false
+	global_position = spawn_pos
+	velocity = Vector2.ZERO
+	apply_stats(stats)
+	relics = 0
+	cooldown_left = 0.0
+	add_to_group("player")
+	add_to_group("rogue")
+	add_to_group("fighter")
+	visible = true
+	$CollisionShape2D.set_deferred("disabled", false)
+	set_physics_process(true)
+	$Camera2D.top_level = false
+	$Camera2D.position = Vector2.ZERO
+	protect_left = protect_time
+	spectate_target = null
+		
+func _process(delta):
 	if dead:
+		respawn_left -= delta
+		if respawn_left <= 0.0:
+			_respawn()
+			return
+		if not is_instance_valid(spectate_target) or spectate_target.is_queued_for_deletion():
+			spectate_target = _find_ally()
+		if spectate_target:
+			$Camera2D.global_position = spectate_target.global_position
 		return
+	if protect_left > 0.0:
+		protect_left = maxf(protect_left - delta, 0.0)
+		modulate.a = 0.35 if int(protect_left * 8.0) % 2 == 0 else 1.0
+		if protect_left == 0.0:
+			modulate.a = 1.0
+			
+func _find_ally() -> Node2D:
+	for n in get_tree().get_nodes_in_group("fighter"):
+		if n != self and n.get("team") == team and not n.is_queued_for_deletion():
+			return n
+	return null
+
+func take_damage(amount: float, multiplier: float = 1.0):
+	if dead or protect_left > 0.0:
+		return
+	last_damage_ms = Time.get_ticks_msec()
 	health -= amount
 	bar.value = health
 	label.text = "-%d  x%.2f" % [int(round(amount)), multiplier]

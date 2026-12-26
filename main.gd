@@ -1,15 +1,35 @@
 extends Node2D
 
+const RELIC_SCENE = preload("res://relic.tscn")
+const RELIC_SPOTS = [Vector2(480, 900), Vector2(1440, 900), Vector2(480, 1500), Vector2(1440, 1500), Vector2(960, 760), Vector2(960, 1640)]
+const WIN_SCORE := 8
+const MATCH_TIME := 150.0
+const OVERTIME_MAX := 45.0
+const TELEGRAPH_TIME := 1.5
+
 @onready var message: Label = $HUD/MessageLabel
 @onready var restart_button: Button = $HUD/RestartButton
+@onready var score_label: Label = $HUD/ScoreLabel
+@onready var respawn_label: Label = $HUD/RespawnLabel
 
 var round_over := false
+var overtime := false
+var score := {"blue": 0, "red": 0}
+var time_left := MATCH_TIME
+var overtime_left := OVERTIME_MAX
+var spawn_timer := 1.0
+var last_spot := -1
+var pending_left := 0.0
+var pending_spot := Vector2.ZERO
+var player: Node = null
 
 func _ready():
 	restart_button.visible = false
 	restart_button.pressed.connect(_on_restart_pressed)
+	player = get_tree().get_first_node_in_group("player")
+	_update_hud()
 	_start_round()
-	
+
 func _draw():
 	var b: Rect2 = Arena.BOUNDS
 	draw_rect(b, Color(0.12, 0.13, 0.16))
@@ -26,6 +46,10 @@ func _draw():
 	draw_rect(Rect2(b.position.x, b.end.y - zone_h, b.size.x, zone_h), Color(0.2, 0.5, 1.0, 0.10))
 	draw_rect(Rect2(b.position.x, b.position.y, b.size.x, zone_h), Color(1.0, 0.3, 0.3, 0.10))
 	draw_rect(b, Color(1, 1, 1, 0.3), false, 4.0)
+	if pending_left > 0.0:
+		var k := 1.0 - pending_left / TELEGRAPH_TIME
+		draw_circle(pending_spot, 50.0 * k, Color(1, 0.85, 0.2, 0.25))
+		draw_arc(pending_spot, 50.0, 0, TAU, 32, Color(1, 0.85, 0.2, 0.8), 3.0)
 
 func _start_round():
 	get_tree().paused = true
@@ -35,15 +59,94 @@ func _start_round():
 	message.text = ""
 	get_tree().paused = false
 
-func _process(_delta):
+func _process(delta):
 	if Input.is_action_just_pressed("reset"):
 		get_tree().reload_current_scene()
+	_update_hud()
 	if round_over:
 		return
-	if Teams.count_alive(get_tree(), "red") == 0:
-		_end_round("YOU WIN!")
-	elif Teams.count_alive(get_tree(), "blue") == 0:
-		_end_round("YOU LOSE")
+	_tick_relic_spawner(delta)
+	_tick_match(delta)
+
+func _update_hud():
+	var secs := int(ceil(time_left))
+	var clock := "OVERTIME" if overtime else "%d:%02d" % [floori(secs / 60.0), secs % 60]
+	score_label.text = "BLUE %d  -  %d RED     %s" % [score["blue"], score["red"], clock]
+	if player and is_instance_valid(player) and player.get("dead"):
+		respawn_label.text = "Respawning in %d" % int(ceil(float(player.get("respawn_left"))))
+	else:
+		respawn_label.text = ""
+
+func _tick_relic_spawner(delta):
+	var interval := 3.0 if overtime else 7.0
+	var cap := 6 if overtime else 4
+	if pending_left > 0.0:
+		pending_left -= delta
+		if pending_left <= 0.0:
+			pending_left = 0.0
+			var r = RELIC_SCENE.instantiate()
+			r.position = pending_spot
+			add_child(r)
+			spawn_timer = interval
+		queue_redraw()
+		return
+	spawn_timer -= delta
+	if spawn_timer > 0.0:
+		return
+	if get_tree().get_nodes_in_group("relic").size() >= cap:
+		return
+	var idx := randi() % RELIC_SPOTS.size()
+	while idx == last_spot:
+		idx = randi() % RELIC_SPOTS.size()
+	last_spot = idx
+	pending_spot = RELIC_SPOTS[idx]
+	pending_left = TELEGRAPH_TIME
+
+func _tick_match(delta):
+	if not overtime:
+		time_left -= delta
+		if time_left <= 0.0:
+			time_left = 0.0
+			if score["blue"] != score["red"]:
+				_end_round_for("blue" if score["blue"] > score["red"] else "red")
+			else:
+				_start_overtime()
+	else:
+		overtime_left -= delta
+		if overtime_left <= 0.0:
+			_end_round_for(_tiebreak())
+
+func _start_overtime():
+	overtime = true
+	overtime_left = OVERTIME_MAX
+	spawn_timer = 0.5
+	message.text = "OVERTIME!"
+	await get_tree().create_timer(1.5).timeout
+	if not round_over:
+		message.text = ""
+
+func _tiebreak() -> String:
+	var carried := {"blue": 0, "red": 0}
+	var hp := {"blue": 0.0, "red": 0.0}
+	for n in get_tree().get_nodes_in_group("fighter"):
+		var t: String = n.get("team")
+		carried[t] += int(n.get("relics"))
+		hp[t] += float(n.get("health"))
+	if carried["blue"] != carried["red"]:
+		return "blue" if carried["blue"] > carried["red"] else "red"
+	if not is_equal_approx(hp["blue"], hp["red"]):
+		return "blue" if hp["blue"] > hp["red"] else "red"
+	return ["blue", "red"].pick_random()
+
+func add_score(team: String, n: int):
+	if round_over:
+		return
+	score[team] += n
+	if score[team] >= WIN_SCORE or overtime:
+		_end_round_for(team)
+
+func _end_round_for(winner: String):
+	_end_round("YOU WIN!" if winner == "blue" else "YOU LOSE")
 
 func _end_round(text: String):
 	round_over = true
