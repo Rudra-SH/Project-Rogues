@@ -12,6 +12,8 @@ var spawn_pos := Vector2.ZERO
 var respawn_left := 0.0
 var protect_left := 0.0
 var last_damage_ms := -10000
+var in_grass := false
+var revealed_until_ms := 0
 
 var stuck_time := 0.0
 var unstick_left := 0.0
@@ -115,9 +117,18 @@ func _process(delta):
 		return
 	if protect_left > 0.0:
 		protect_left = maxf(protect_left - delta, 0.0)
-		modulate.a = 0.35 if int(protect_left * 8.0) % 2 == 0 else 1.0
-		if protect_left == 0.0:
-			modulate.a = 1.0
+	_update_visuals()
+	
+func _update_visuals():
+	var a := 1.0
+	if protect_left > 0.0:
+		a = 0.35 if int(protect_left * 8.0) % 2 == 0 else 1.0
+	if in_grass:
+		if team == "blue":
+			a = minf(a, 0.55)
+		elif Stealth.is_hidden_from(self, "blue"):
+			a = 0.0
+	modulate.a = a
 
 func _die():
 	dead = true
@@ -163,13 +174,12 @@ func _physics_process(delta):
 		return
 
 	var target = Teams.nearest_enemy(self)
-	if target == null:
-		velocity = Vector2.ZERO
-		return
-
-	var to_target = target.global_position - global_position
-	var dist = to_target.length()
-	var dir_to = to_target.normalized()
+	var dist := INF
+	var dir_to := Vector2.ZERO
+	if target:
+		var to_target: Vector2 = target.global_position - global_position
+		dist = to_target.length()
+		dir_to = to_target.normalized()
 
 	var move = Vector2.ZERO
 	if dist > preferred_distance + 60.0:
@@ -198,6 +208,7 @@ func _physics_process(delta):
 		
 	velocity = move.normalized() * speed
 	move_and_slide()
+	in_grass = Stealth.in_grass(self)
 	if move != Vector2.ZERO and get_real_velocity().length() < speed * 0.25:
 		stuck_time += delta
 		if stuck_time > 0.4:
@@ -217,13 +228,16 @@ func _physics_process(delta):
 	else:
 		reload_progress = 0.0
 
-	if cooldown_left <= 0.0 and ammo > 0 and dist <= shoot_range:
-		ammo -= 1
-		cooldown_left = shot_cooldown + randf_range(0.1, 0.5)
-		if attack_type == RogueStats.AttackType.THROWN:
-			throw_at(target)
-		else:
-			shoot(dir_to)
+	if cooldown_left <= 0.0 and ammo > 0 and target and dist <= shoot_range:
+		var thrown: bool = attack_type == RogueStats.AttackType.THROWN
+		if thrown or Stealth.line_clear(self, target.global_position):
+			ammo -= 1
+			cooldown_left = shot_cooldown + randf_range(0.1, 0.5)
+			Stealth.reveal(self)
+			if thrown:
+				throw_at(target)
+			else:
+				shoot(dir_to)
 		
 func _draw():
 	draw_arc(Vector2.ZERO, 50.0, 0, TAU, 32, Color.DODGER_BLUE if team == "blue" else Color.RED, 4.0)
@@ -258,6 +272,7 @@ func take_damage(amount: float, multiplier: float = 1.0):
 	if dead or protect_left > 0.0:
 		return
 	last_damage_ms = Time.get_ticks_msec()
+	Stealth.reveal(self)
 	health -= amount
 	bar.value = health
 	label.text = "-%d  x%.2f" % [int(round(amount)), multiplier]

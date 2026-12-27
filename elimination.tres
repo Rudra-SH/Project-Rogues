@@ -9,4 +9,5 @@ win_by = 1
 match_time = 120.0
 respawn_time = 0.0
 protect_time = 0.0
+relics_enabled = false
 metadata/_custom_type_script = "uid://dak8w0joi2ocs"

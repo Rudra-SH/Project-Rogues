@@ -27,6 +27,16 @@ const WALLS = [
 	[Vector2(1440, 1700), Vector2(60, 300)],
 ]
 
+const GRASS_SCENE = preload("res://grass.tscn")
+const GRASS = [
+	[Vector2(330, 1200), Vector2(200, 360)],
+	[Vector2(1590, 1200), Vector2(200, 360)],
+	[Vector2(690, 1650), Vector2(240, 200)],
+	[Vector2(1230, 750), Vector2(240, 200)],
+	[Vector2(1230, 1650), Vector2(240, 200)],
+	[Vector2(690, 750), Vector2(240, 200)],
+]
+
 @onready var message: Label = $HUD/MessageLabel
 @onready var restart_button: Button = $HUD/RestartButton
 @onready var score_label: Label = $HUD/ScoreLabel
@@ -57,6 +67,7 @@ func _ready():
 	next_button.pressed.connect(_on_next_pressed)
 	player = get_tree().get_first_node_in_group("player")
 	_spawn_walls()
+	_spawn_grass()
 	if rules.relics_enabled:
 		for t in ["blue", "red"]:
 			var a = ALTAR_SCENE.instantiate()
@@ -249,6 +260,14 @@ func _spawn_walls():
 		var node = WALL_SCENE.instantiate()
 		node.position = w[0]
 		node.size = w[1]
+		add_child(node)
+		move_child(node, 0)
+		
+func _spawn_grass():
+	for g in GRASS:
+		var node = GRASS_SCENE.instantiate()
+		node.position = g[0]
+		node.size = g[1]
 		add_child(node)
 		move_child(node, 0)
 

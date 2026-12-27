@@ -9,6 +9,8 @@ static func nearest_enemy(from: Node2D, group: String = "fighter", max_dist: flo
 			continue
 		if n.get("team") == from.get("team"):
 			continue
+		if Stealth.is_hidden_from(n, from.get("team")):
+			continue
 		var d := from.global_position.distance_to(n.global_position)
 		if d < best_dist:
 			best_dist = d

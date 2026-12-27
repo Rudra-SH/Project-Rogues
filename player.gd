@@ -10,6 +10,8 @@ var spawn_pos := Vector2.ZERO
 var respawn_left := 0.0
 var protect_left := 0.0
 var last_damage_ms := -10000
+var in_grass := false
+var revealed_until_ms := 0
 
 const MIN_THROW_RANGE := 120.0
 
@@ -115,6 +117,7 @@ func _physics_process(delta):
 		dir = joystick.output.normalized()
 	velocity = dir * speed
 	move_and_slide()
+	in_grass = Stealth.in_grass(self)
 	global_position = Arena.clamp_pos(global_position)
 	if dir != Vector2.ZERO:
 		facing = dir.normalized()
@@ -150,7 +153,7 @@ func _on_aim_fired(dir: Vector2, strength: float):
 			dir = auto_aim_direction()
 		try_shoot(dir)
 
-func find_target() -> Node2D:
+func find_target(needs_los: bool) -> Node2D:
 	var view: Rect2 = get_viewport_transform().affine_inverse() * get_viewport_rect()
 	var best: Node2D = null
 	var best_dist := projectile_range
@@ -159,6 +162,10 @@ func find_target() -> Node2D:
 			continue
 		if not view.has_point(n.global_position):
 			continue
+		if Stealth.is_hidden_from(n, team):
+			continue
+		if needs_los and not Stealth.line_clear(self, n.global_position):
+			continue
 		var d := global_position.distance_to(n.global_position)
 		if d < best_dist:
 			best_dist = d
@@ -166,21 +173,22 @@ func find_target() -> Node2D:
 	return best
 
 func auto_aim_direction() -> Vector2:
-	var t = find_target()
+	var t = find_target(true)
 	if t:
 		return (t.global_position - global_position).normalized()
 	return facing
 
 func auto_aim_point() -> Vector2:
-	var t = find_target()
+	var t = find_target(false)
 	if t:
 		return t.global_position
 	return global_position + facing * projectile_range * 0.7
-	
+		
 func try_throw(point: Vector2):
 	if dead or get_tree().current_scene.get("round_over") or cooldown_left > 0.0 or ammo <= 0:
 		return
 	ammo -= 1
+	Stealth.reveal(self)
 	cooldown_left = shot_cooldown
 	ThrownProjectile.spawn(self, point, stats, team)
 
@@ -188,6 +196,7 @@ func try_shoot(direction: Vector2):
 	if dead or get_tree().current_scene.get("round_over") or cooldown_left > 0.0 or ammo <= 0:
 		return
 	ammo -= 1
+	Stealth.reveal(self)
 	cooldown_left = shot_cooldown
 	shoot(direction)
 
@@ -280,20 +289,30 @@ func _process(delta):
 		return
 	if protect_left > 0.0:
 		protect_left = maxf(protect_left - delta, 0.0)
-		modulate.a = 0.35 if int(protect_left * 8.0) % 2 == 0 else 1.0
-		if protect_left == 0.0:
-			modulate.a = 1.0
+	_update_visuals()
 			
 func _find_ally() -> Node2D:
 	for n in get_tree().get_nodes_in_group("fighter"):
 		if n != self and n.get("team") == team and not n.is_queued_for_deletion():
 			return n
 	return null
+	
+func _update_visuals():
+	var a := 1.0
+	if protect_left > 0.0:
+		a = 0.35 if int(protect_left * 8.0) % 2 == 0 else 1.0
+	if in_grass:
+		if team == "blue":
+			a = minf(a, 0.55)
+		elif Stealth.is_hidden_from(self, "blue"):
+			a = 0.0
+	modulate.a = a
 
 func take_damage(amount: float, multiplier: float = 1.0):
 	if dead or protect_left > 0.0:
 		return
 	last_damage_ms = Time.get_ticks_msec()
+	Stealth.reveal(self)
 	health -= amount
 	bar.value = health
 	label.text = "-%d  x%.2f" % [int(round(amount)), multiplier]
