@@ -16,9 +16,11 @@ static func reveal(n: Node) -> void:
 static func is_hidden_from(target: Node2D, viewer_team: String) -> bool:
 	if target.get("team") == viewer_team:
 		return false
-	if not bool(target.get("in_grass")):
+	var grassy = target.get("in_grass")
+	if grassy == null or not grassy:
 		return false
-	if Time.get_ticks_msec() < int(target.get("revealed_until_ms")):
+	var until = target.get("revealed_until_ms")
+	if until != null and Time.get_ticks_msec() < int(until):
 		return false
 	for f in target.get_tree().get_nodes_in_group("fighter"):
 		if f != target and f.get("team") == viewer_team and f.global_position.distance_to(target.global_position) <= NEAR_REVEAL:

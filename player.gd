@@ -214,6 +214,8 @@ func shoot(direction: Vector2):
 
 func _draw():
 	draw_arc(Vector2.ZERO, 50.0, 0, TAU, 32, Color.DODGER_BLUE if team == "blue" else Color.RED, 4.0)
+	if in_grass and Time.get_ticks_msec() < revealed_until_ms:
+		draw_arc(Vector2.ZERO, 44.0, 0, TAU, 24, Color(1, 0.8, 0.2, 0.9), 3.0)
 	if aim_button and aim_button.aiming:
 		if attack_type == RogueStats.AttackType.THROWN:
 			var dist = lerpf(MIN_THROW_RANGE, projectile_range, aim_button.aim_strength)
@@ -298,15 +300,19 @@ func _find_ally() -> Node2D:
 	return null
 	
 func _update_visuals():
-	var a := 1.0
-	if protect_left > 0.0:
-		a = 0.35 if int(protect_left * 8.0) % 2 == 0 else 1.0
+	var hidden := false
 	if in_grass:
 		if team == "blue":
-			a = minf(a, 0.55)
-		elif Stealth.is_hidden_from(self, "blue"):
-			a = 0.0
-	modulate.a = a
+			hidden = Time.get_ticks_msec() >= revealed_until_ms
+		else:
+			hidden = Stealth.is_hidden_from(self, "blue")
+	var a := 1.0
+	if hidden:
+		a = 0.55 if team == "blue" else 0.0
+	var flicker := 1.0
+	if protect_left > 0.0:
+		flicker = 0.35 if int(protect_left * 8.0) % 2 == 0 else 1.0
+	modulate.a = a * flicker
 
 func take_damage(amount: float, multiplier: float = 1.0):
 	if dead or protect_left > 0.0:
