@@ -17,6 +17,9 @@ func _physics_process(delta):
 	position += direction * speed * delta
 
 func _on_body_entered(body):
+	if body.is_in_group("wall"):
+		queue_free()
+		return
 	if get_tree().current_scene.get("round_over"):
 		return
 	if body.get("team") == team:

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ModeRules" format=3 uid="uid://tbkyplnkh7lb"]
+
+[ext_resource type="Script" uid="uid://dak8w0joi2ocs" path="res://mode_rules.gd" id="1_7utxg"]
+
+[resource]
+script = ExtResource("1_7utxg")
+mode_name = "Elimination"
+win_by = 1
+match_time = 120.0
+respawn_time = 0.0
+protect_time = 0.0
+metadata/_custom_type_script = "uid://dak8w0joi2ocs"

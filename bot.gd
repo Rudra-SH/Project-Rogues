@@ -7,13 +7,15 @@ const THROWN = preload("res://thrown_projectile.tscn")
 @export var aim_error_degrees: float = 6.0
 @export var team: String = "red"
 
-@export var respawn_time := 3.0
-@export var protect_time := 2.0
 var dead := false
 var spawn_pos := Vector2.ZERO
 var respawn_left := 0.0
 var protect_left := 0.0
 var last_damage_ms := -10000
+
+var stuck_time := 0.0
+var unstick_left := 0.0
+var unstick_dir := Vector2.ZERO
 
 var element: Element.Type
 var max_health: float
@@ -126,7 +128,7 @@ func _die():
 	visible = false
 	$CollisionShape2D.set_deferred("disabled", true)
 	velocity = Vector2.ZERO
-	respawn_left = respawn_time
+	respawn_left = get_tree().current_scene.respawn_delay()
 
 func _respawn():
 	dead = false
@@ -142,7 +144,7 @@ func _respawn():
 	add_to_group("fighter")
 	visible = true
 	$CollisionShape2D.set_deferred("disabled", false)
-	protect_left = protect_time
+	protect_left = get_tree().current_scene.protect_delay()
 	
 #func _pick_goal() -> Vector2:
 #	var altar = get_tree().get_first_node_in_group("altar")
@@ -190,8 +192,20 @@ func _physics_process(delta):
 			move = goal - global_position
 			move = Vector2.ZERO if move.length() < 40.0 else move.normalized()
 			
+	if unstick_left > 0.0:
+		unstick_left -= delta
+		move = unstick_dir
+		
 	velocity = move.normalized() * speed
 	move_and_slide()
+	if move != Vector2.ZERO and get_real_velocity().length() < speed * 0.25:
+		stuck_time += delta
+		if stuck_time > 0.4:
+			stuck_time = 0.0
+			unstick_left = 0.7
+			unstick_dir = move.normalized().orthogonal() * [-1.0, 1.0].pick_random()
+	else:
+		stuck_time = 0.0
 	global_position = Arena.clamp_pos(global_position)
 
 	cooldown_left = maxf(cooldown_left - delta, 0.0)

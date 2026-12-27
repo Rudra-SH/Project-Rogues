@@ -10,10 +10,22 @@ const ALTAR_NAMES = ["HOME", "CENTER", "AWAY"]
 const PHASE_ORDER = [0, 1, 2, 1]
 const PHASE_TIME := 30.0
 const WARN_TIME := 8.0
-const WIN_SCORE := 8
-const MATCH_TIME := 180.0
 const OVERTIME_MAX := 45.0
 const TELEGRAPH_TIME := 1.5
+
+@export var rules: ModeRules
+
+const WALL_SCENE = preload("res://wall.tscn")
+const WALLS = [
+	[Vector2(600, 1050), Vector2(260, 60)],
+	[Vector2(1320, 1050), Vector2(260, 60)],
+	[Vector2(600, 1350), Vector2(260, 60)],
+	[Vector2(1320, 1350), Vector2(260, 60)],
+	[Vector2(480, 700), Vector2(60, 300)],
+	[Vector2(1440, 700), Vector2(60, 300)],
+	[Vector2(480, 1700), Vector2(60, 300)],
+	[Vector2(1440, 1700), Vector2(60, 300)],
+]
 
 @onready var message: Label = $HUD/MessageLabel
 @onready var restart_button: Button = $HUD/RestartButton
@@ -24,7 +36,7 @@ const TELEGRAPH_TIME := 1.5
 var round_over := false
 var overtime := false
 var score := {"blue": 0, "red": 0}
-var time_left := MATCH_TIME
+var time_left := 180.0
 var overtime_left := OVERTIME_MAX
 var spawn_timer := 1.0
 var last_spot := -1
@@ -36,17 +48,22 @@ var phase_idx := 0
 var phase_left := PHASE_TIME
 
 func _ready():
+	if rules == null:
+		rules = ModeRules.new()
+	time_left = rules.match_time
 	restart_button.visible = false
 	restart_button.pressed.connect(_on_restart_pressed)
 	next_button.visible = false
 	next_button.pressed.connect(_on_next_pressed)
 	player = get_tree().get_first_node_in_group("player")
-	for t in ["blue", "red"]:
-		var a = ALTAR_SCENE.instantiate()
-		a.team = t
-		add_child(a)
-		altars[t] = a
-	_apply_phase()
+	_spawn_walls()
+	if rules.relics_enabled:
+		for t in ["blue", "red"]:
+			var a = ALTAR_SCENE.instantiate()
+			a.team = t
+			add_child(a)
+			altars[t] = a
+		_apply_phase()
 	_update_hud()
 	_start_round()
 
@@ -66,11 +83,13 @@ func _draw():
 	draw_rect(Rect2(b.position.x, b.end.y - zone_h, b.size.x, zone_h), Color(0.2, 0.5, 1.0, 0.10))
 	draw_rect(Rect2(b.position.x, b.position.y, b.size.x, zone_h), Color(1.0, 0.3, 0.3, 0.10))
 	draw_rect(b, Color(1, 1, 1, 0.3), false, 4.0)
+	
 	if pending_left > 0.0:
 		var k := 1.0 - pending_left / TELEGRAPH_TIME
 		draw_circle(pending_spot, 50.0 * k, Color(1, 0.85, 0.2, 0.25))
 		draw_arc(pending_spot, 50.0, 0, TAU, 32, Color(1, 0.85, 0.2, 0.8), 3.0)
-	if not overtime and phase_left <= WARN_TIME:
+		
+	if rules and rules.relics_enabled and not overtime and phase_left <= WARN_TIME:
 		var nxt: int = PHASE_ORDER[(phase_idx + 1) % PHASE_ORDER.size()]
 		var a := 0.3 + 0.5 * (1.0 - phase_left / WARN_TIME)
 		draw_arc(Vector2(ALTAR_X, ALTAR_Y_BLUE[nxt]), 130.0, 0, TAU, 48, Color(Color.DODGER_BLUE, a), 4.0)
@@ -93,6 +112,8 @@ func _process(delta):
 	_tick_relic_spawner(delta)
 	_tick_altars(delta)
 	_tick_match(delta)
+	if rules.win_by == ModeRules.WinBy.ELIMINATION:
+		_check_elimination()
 
 func _current_slot() -> int:
 	if overtime:
@@ -100,12 +121,13 @@ func _current_slot() -> int:
 	return PHASE_ORDER[phase_idx % PHASE_ORDER.size()]
 
 func _apply_phase():
+	if altars.is_empty(): return
 	var slot := _current_slot()
 	altars["blue"].position = Vector2(ALTAR_X, ALTAR_Y_BLUE[slot])
 	altars["red"].position = Vector2(ALTAR_X, ALTAR_Y_RED[slot])
 
 func _tick_altars(delta):
-	if overtime:
+	if overtime or altars.is_empty(): 
 		return
 	phase_left -= delta
 	if phase_left <= WARN_TIME:
@@ -119,22 +141,27 @@ func _tick_altars(delta):
 func _update_hud():
 	var secs := int(ceil(time_left))
 	var clock := "OVERTIME" if overtime else "%d:%02d" % [floori(secs / 60.0), secs % 60]
-	var line2 := "Altars: CENTER (shared)"
-	if not overtime:
-		line2 = "Your altar: %s   (moves in %d)" % [ALTAR_NAMES[_current_slot()], int(ceil(phase_left))]
-	score_label.text = "BLUE %d  -  %d RED     %s\n%s" % [score["blue"], score["red"], clock, line2]
+	if rules.win_by == ModeRules.WinBy.RELICS:
+		var line2 := "Altars: CENTER (shared)"
+		if not overtime:
+			line2 = "Your altar: %s   (moves in %d)" % [ALTAR_NAMES[_current_slot()], int(ceil(phase_left))]
+		score_label.text = "BLUE %d  -  %d RED     %s\n%s" % [score["blue"], score["red"], clock, line2]
+	else:
+		score_label.text = "BLUE %d alive  -  %d alive RED     %s" % [Teams.count_alive(get_tree(), "blue"), Teams.count_alive(get_tree(), "red"), clock]
 	var player_dead: bool = player != null and is_instance_valid(player) and bool(player.get("dead"))
 	if player_dead:
-		respawn_label.text = "Respawning in %d" % int(ceil(float(player.get("respawn_left"))))
+		var rl := float(player.get("respawn_left"))
+		respawn_label.text = "Spectating" if is_inf(rl) else "Respawning in %d" % int(ceil(rl))
 	else:
 		respawn_label.text = ""
-	next_button.visible = player_dead and Teams.count_alive(get_tree(), "blue") >= 2
+	next_button.visible = player_dead and rules.spectate_switch and Teams.count_alive(get_tree(), "blue") >= 2
 
 func _on_next_pressed():
 	if player != null and is_instance_valid(player):
 		player.call("cycle_spectate")
 
 func _tick_relic_spawner(delta):
+	if not rules.relics_enabled: return
 	var interval := 3.0 if overtime else 7.0
 	var cap := 6 if overtime else 4
 	if pending_left > 0.0:
@@ -164,7 +191,9 @@ func _tick_match(delta):
 		time_left -= delta
 		if time_left <= 0.0:
 			time_left = 0.0
-			if score["blue"] != score["red"]:
+			if rules.win_by == ModeRules.WinBy.ELIMINATION:
+				_end_round_for(_tiebreak())
+			elif score["blue"] != score["red"]:
 				_end_round_for("blue" if score["blue"] > score["red"] else "red")
 			else:
 				_start_overtime()
@@ -201,7 +230,7 @@ func add_score(team: String, n: int):
 	if round_over:
 		return
 	score[team] += n
-	if score[team] >= WIN_SCORE or overtime:
+	if score[team] >= rules.win_score or overtime:
 		_end_round_for(team)
 
 func _end_round_for(winner: String):
@@ -214,3 +243,23 @@ func _end_round(text: String):
 
 func _on_restart_pressed():
 	get_tree().reload_current_scene()
+	
+func _spawn_walls():
+	for w in WALLS:
+		var node = WALL_SCENE.instantiate()
+		node.position = w[0]
+		node.size = w[1]
+		add_child(node)
+		move_child(node, 0)
+
+func _check_elimination():
+	if Teams.count_alive(get_tree(), "red") == 0:
+		_end_round_for("blue")
+	elif Teams.count_alive(get_tree(), "blue") == 0:
+		_end_round_for("red")
+
+func respawn_delay() -> float:
+	return rules.respawn_time if rules.respawn_time > 0.0 else INF
+
+func protect_delay() -> float:
+	return rules.protect_time

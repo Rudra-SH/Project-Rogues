@@ -6,8 +6,6 @@ signal died
 @export var stats: RogueStats
 @export var roster: Array[RogueStats] = []
 
-@export var respawn_time := 3.0
-@export var protect_time := 2.0
 var spawn_pos := Vector2.ZERO
 var respawn_left := 0.0
 var protect_left := 0.0
@@ -248,7 +246,7 @@ func _die():
 	set_physics_process(false)
 	$Camera2D.top_level = true
 	$Camera2D.global_position = global_position
-	respawn_left = respawn_time
+	respawn_left = get_tree().current_scene.respawn_delay()
 	died.emit()
 
 func _respawn():
@@ -266,7 +264,7 @@ func _respawn():
 	set_physics_process(true)
 	$Camera2D.top_level = false
 	$Camera2D.position = Vector2.ZERO
-	protect_left = protect_time
+	protect_left = get_tree().current_scene.protect_delay()
 	spectate_target = null
 		
 func _process(delta):
