@@ -44,6 +44,24 @@ var shoot_range := 700.0
 
 var relics := 0
 
+var path_cache := PackedVector2Array()
+var path_timer := 0.0
+var path_dest := Vector2.INF
+
+func _steer_to(dest: Vector2, delta: float) -> Vector2:
+	path_timer -= delta
+	if path_timer <= 0.0 or path_dest.distance_to(dest) > 80.0:
+		path_timer = 0.3
+		path_dest = dest
+		path_cache = Nav.path(self, dest)
+	while path_cache.size() > 1 and global_position.distance_to(path_cache[0]) < 40.0:
+		path_cache.remove_at(0)
+	if path_cache.size() > 0:
+		var d: Vector2 = path_cache[0] - global_position
+		if d.length() > 1.0:
+			return d.normalized()
+	return (dest - global_position).normalized()
+
 @onready var bar = $ProgressBar
 @onready var label = $DamageLabel
 @onready var rect = $ColorRect
@@ -185,9 +203,12 @@ func _physics_process(delta):
 		dist = to_target.length()
 		dir_to = to_target.normalized()
 
+	var blocked := false
+	if target and attack_type != RogueStats.AttackType.THROWN:
+		blocked = not Stealth.line_clear(self, target.global_position)
 	var move = Vector2.ZERO
-	if dist > preferred_distance + 60.0:
-		move += dir_to
+	if target and (dist > preferred_distance + 60.0 or blocked):
+		move += _steer_to(target.global_position, delta)
 	elif dist < preferred_distance - 60.0:
 		move -= dir_to
 
@@ -203,8 +224,10 @@ func _physics_process(delta):
 	if dist > preferred_distance * 1.6:
 		var goal := _pick_goal()
 		if goal != Vector2.INF:
-			move = goal - global_position
-			move = Vector2.ZERO if move.length() < 40.0 else move.normalized()
+			if global_position.distance_to(goal) < 40.0:
+				move = Vector2.ZERO
+			else:
+				move = _steer_to(goal, delta)
 			
 	if unstick_left > 0.0:
 		unstick_left -= delta

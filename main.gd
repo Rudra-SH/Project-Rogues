@@ -57,6 +57,24 @@ var altars := {}
 var phase_idx := 0
 var phase_left := PHASE_TIME
 
+const NAV_AGENT_RADIUS := 40.0
+var nav_region: NavigationRegion2D
+
+func _build_navigation():
+	var poly := NavigationPolygon.new()
+	poly.agent_radius = NAV_AGENT_RADIUS
+	poly.parsed_geometry_type = NavigationPolygon.PARSED_GEOMETRY_STATIC_COLLIDERS
+	poly.parsed_collision_mask = 1
+	var b: Rect2 = Arena.BOUNDS
+	poly.add_outline(PackedVector2Array([b.position, Vector2(b.end.x, b.position.y), b.end, Vector2(b.position.x, b.end.y)]))
+	var source := NavigationMeshSourceGeometryData2D.new()
+	NavigationServer2D.parse_source_geometry_data(poly, source, self)
+	NavigationServer2D.bake_from_source_geometry_data(poly, source)
+	print("nav polygons: ", poly.get_polygon_count())
+	nav_region = NavigationRegion2D.new()
+	nav_region.navigation_polygon = poly
+	add_child(nav_region)
+
 func _ready():
 	if rules == null:
 		rules = ModeRules.new()
@@ -68,6 +86,7 @@ func _ready():
 	player = get_tree().get_first_node_in_group("player")
 	_spawn_walls()
 	_spawn_grass()
+	_build_navigation()
 	if rules.relics_enabled:
 		for t in ["blue", "red"]:
 			var a = ALTAR_SCENE.instantiate()
