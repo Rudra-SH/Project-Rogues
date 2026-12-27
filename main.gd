@@ -1,9 +1,17 @@
 extends Node2D
 
 const RELIC_SCENE = preload("res://relic.tscn")
-const RELIC_SPOTS = [Vector2(480, 900), Vector2(1440, 900), Vector2(480, 1500), Vector2(1440, 1500), Vector2(960, 760), Vector2(960, 1640)]
+const ALTAR_SCENE = preload("res://altar.tscn")
+const RELIC_SPOTS = [Vector2(480, 900), Vector2(1440, 900), Vector2(480, 1500), Vector2(1440, 1500), Vector2(960, 900), Vector2(960, 1500)]
+const ALTAR_X := 960.0
+const ALTAR_Y_BLUE = [1750.0, 1200.0, 650.0]
+const ALTAR_Y_RED = [650.0, 1200.0, 1750.0]
+const ALTAR_NAMES = ["HOME", "CENTER", "AWAY"]
+const PHASE_ORDER = [0, 1, 2, 1]
+const PHASE_TIME := 30.0
+const WARN_TIME := 8.0
 const WIN_SCORE := 8
-const MATCH_TIME := 150.0
+const MATCH_TIME := 180.0
 const OVERTIME_MAX := 45.0
 const TELEGRAPH_TIME := 1.5
 
@@ -11,6 +19,7 @@ const TELEGRAPH_TIME := 1.5
 @onready var restart_button: Button = $HUD/RestartButton
 @onready var score_label: Label = $HUD/ScoreLabel
 @onready var respawn_label: Label = $HUD/RespawnLabel
+@onready var next_button: Button = $HUD/NextButton
 
 var round_over := false
 var overtime := false
@@ -22,11 +31,22 @@ var last_spot := -1
 var pending_left := 0.0
 var pending_spot := Vector2.ZERO
 var player: Node = null
+var altars := {}
+var phase_idx := 0
+var phase_left := PHASE_TIME
 
 func _ready():
 	restart_button.visible = false
 	restart_button.pressed.connect(_on_restart_pressed)
+	next_button.visible = false
+	next_button.pressed.connect(_on_next_pressed)
 	player = get_tree().get_first_node_in_group("player")
+	for t in ["blue", "red"]:
+		var a = ALTAR_SCENE.instantiate()
+		a.team = t
+		add_child(a)
+		altars[t] = a
+	_apply_phase()
 	_update_hud()
 	_start_round()
 
@@ -50,6 +70,11 @@ func _draw():
 		var k := 1.0 - pending_left / TELEGRAPH_TIME
 		draw_circle(pending_spot, 50.0 * k, Color(1, 0.85, 0.2, 0.25))
 		draw_arc(pending_spot, 50.0, 0, TAU, 32, Color(1, 0.85, 0.2, 0.8), 3.0)
+	if not overtime and phase_left <= WARN_TIME:
+		var nxt: int = PHASE_ORDER[(phase_idx + 1) % PHASE_ORDER.size()]
+		var a := 0.3 + 0.5 * (1.0 - phase_left / WARN_TIME)
+		draw_arc(Vector2(ALTAR_X, ALTAR_Y_BLUE[nxt]), 130.0, 0, TAU, 48, Color(Color.DODGER_BLUE, a), 4.0)
+		draw_arc(Vector2(ALTAR_X, ALTAR_Y_RED[nxt]), 130.0, 0, TAU, 48, Color(Color.RED, a), 4.0)
 
 func _start_round():
 	get_tree().paused = true
@@ -66,16 +91,48 @@ func _process(delta):
 	if round_over:
 		return
 	_tick_relic_spawner(delta)
+	_tick_altars(delta)
 	_tick_match(delta)
+
+func _current_slot() -> int:
+	if overtime:
+		return 1
+	return PHASE_ORDER[phase_idx % PHASE_ORDER.size()]
+
+func _apply_phase():
+	var slot := _current_slot()
+	altars["blue"].position = Vector2(ALTAR_X, ALTAR_Y_BLUE[slot])
+	altars["red"].position = Vector2(ALTAR_X, ALTAR_Y_RED[slot])
+
+func _tick_altars(delta):
+	if overtime:
+		return
+	phase_left -= delta
+	if phase_left <= WARN_TIME:
+		queue_redraw()
+	if phase_left <= 0.0:
+		phase_idx += 1
+		phase_left = PHASE_TIME
+		_apply_phase()
+		queue_redraw()
 
 func _update_hud():
 	var secs := int(ceil(time_left))
 	var clock := "OVERTIME" if overtime else "%d:%02d" % [floori(secs / 60.0), secs % 60]
-	score_label.text = "BLUE %d  -  %d RED     %s" % [score["blue"], score["red"], clock]
-	if player and is_instance_valid(player) and player.get("dead"):
+	var line2 := "Altars: CENTER (shared)"
+	if not overtime:
+		line2 = "Your altar: %s   (moves in %d)" % [ALTAR_NAMES[_current_slot()], int(ceil(phase_left))]
+	score_label.text = "BLUE %d  -  %d RED     %s\n%s" % [score["blue"], score["red"], clock, line2]
+	var player_dead: bool = player != null and is_instance_valid(player) and bool(player.get("dead"))
+	if player_dead:
 		respawn_label.text = "Respawning in %d" % int(ceil(float(player.get("respawn_left"))))
 	else:
 		respawn_label.text = ""
+	next_button.visible = player_dead and Teams.count_alive(get_tree(), "blue") >= 2
+
+func _on_next_pressed():
+	if player != null and is_instance_valid(player):
+		player.call("cycle_spectate")
 
 func _tick_relic_spawner(delta):
 	var interval := 3.0 if overtime else 7.0
@@ -120,6 +177,8 @@ func _start_overtime():
 	overtime = true
 	overtime_left = OVERTIME_MAX
 	spawn_timer = 0.5
+	_apply_phase()
+	queue_redraw()
 	message.text = "OVERTIME!"
 	await get_tree().create_timer(1.5).timeout
 	if not round_over:

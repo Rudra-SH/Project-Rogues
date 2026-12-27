@@ -46,6 +46,21 @@ var relics := 0
 @onready var bar = $ProgressBar
 @onready var label = $DamageLabel
 
+var interrupt_until_ms := 0
+
+func interrupt_deposit(seconds: float):
+	interrupt_until_ms = Time.get_ticks_msec() + int(seconds * 1000.0)
+
+func cycle_spectate():
+	var allies: Array = []
+	for n in get_tree().get_nodes_in_group("fighter"):
+		if n != self and n.get("team") == team and not n.is_queued_for_deletion():
+			allies.append(n)
+	if allies.is_empty():
+		return
+	var i := allies.find(spectate_target)
+	spectate_target = allies[(i + 1) % allies.size()]
+
 func _ready():
 	add_to_group("player")
 	add_to_group("rogue")

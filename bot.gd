@@ -44,6 +44,26 @@ var relics := 0
 @onready var label = $DamageLabel
 @onready var rect = $ColorRect
 
+var interrupt_until_ms := 0
+
+func interrupt_deposit(seconds: float):
+	interrupt_until_ms = Time.get_ticks_msec() + int(seconds * 1000.0)
+
+func _my_altar() -> Node2D:
+	for a in get_tree().get_nodes_in_group("altar"):
+		if a.get("team") == team:
+			return a
+	return null
+
+func _pick_goal() -> Vector2:
+	var altar = _my_altar()
+	var relic = _nearest_relic()
+	if altar and relics > 0 and (relics >= 2 or relic == null):
+		return altar.global_position
+	if relic and relics < Relics.MAX_CARRY:
+		return relic.global_position
+	return Vector2.INF
+
 func _ready():
 	add_to_group("rogue")
 	add_to_group("fighter")
@@ -124,14 +144,14 @@ func _respawn():
 	$CollisionShape2D.set_deferred("disabled", false)
 	protect_left = protect_time
 	
-func _pick_goal() -> Vector2:
-	var altar = get_tree().get_first_node_in_group("altar")
-	var relic = _nearest_relic()
-	if altar and relics > 0 and (relics >= 2 or relic == null):
-		return altar.global_position
-	if relic and relics < Relics.MAX_CARRY:
-		return relic.global_position
-	return Vector2.INF
+#func _pick_goal() -> Vector2:
+#	var altar = get_tree().get_first_node_in_group("altar")
+#	var relic = _nearest_relic()
+#	if altar and relics > 0 and (relics >= 2 or relic == null):
+#		return altar.global_position
+#	if relic and relics < Relics.MAX_CARRY:
+#		return relic.global_position
+#	return Vector2.INF
 
 func _physics_process(delta):
 	if dead:
