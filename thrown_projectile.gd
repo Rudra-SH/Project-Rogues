@@ -19,6 +19,11 @@ var t := 0.0
 var landed := false
 var boom_t := 0.0
 
+var pierce := false
+var status_kind := ""
+var status_time := 0.0
+var status_amount := 0.0
+
 static func spawn(thrower: Node2D, point: Vector2, s: RogueStats, team_name: String) -> void:
 	var to: Vector2 = point - thrower.global_position
 	if to.length() > s.projectile_range:
@@ -68,6 +73,8 @@ func _land():
 		if n.global_position.distance_to(target) <= radius + BODY_RADIUS:
 			var mult = Element.resolve(Element.get_multiplier(element, n.element), neutral_out, n)
 			n.take_damage(damage * mult, mult)
+			if status_kind != "" and n.has_method("apply_status"):
+				n.apply_status(status_kind, status_time, status_amount)
 
 func _draw():
 	var col = Element.get_color(element)

@@ -25,3 +25,15 @@ enum ThrowStyle { LOB, BOWL }
 @export var throw_speed: float = 650.0
 @export var arc_height: float = 140.0
 @export var od_charge_time: float = 30.0
+
+enum ArtType { NONE, WAVE, SNARE }
+
+@export var art_type: ArtType = ArtType.NONE
+@export var art_name := ""
+@export var art_cooldown := 8.0
+@export var art_damage := 12.0
+@export var art_range := 450.0
+@export var art_radius := 100.0
+@export var art_status := "slow"
+@export var art_status_time := 1.5
+@export var art_status_strength := 0.35

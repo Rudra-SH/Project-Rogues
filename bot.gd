@@ -3,6 +3,8 @@ extends CharacterBody2D
 const PROJECTILE = preload("res://projectile.tscn")
 const THROWN = preload("res://thrown_projectile.tscn")
 
+var art_cd_left := 0.0
+
 @export var stats: RogueStats
 @export var aim_error_degrees: float = 6.0
 @export var team: String = "red"
@@ -54,6 +56,51 @@ var od_meter := 0.0
 var overdrive_until_ms := 0
 var ult_locked_until_ms := 0
 #var od_button = null
+
+var slow_until_ms := 0
+var slow_amount := 0.0
+var root_until_ms := 0
+var root_immune_until_ms := 0
+
+func _try_art(target, dist: float, dir_to: Vector2):
+	if stats.art_type == RogueStats.ArtType.NONE or art_cd_left > 0.0 or target == null:
+		return
+	if dist > stats.art_range:
+		return
+	match stats.art_type:
+		RogueStats.ArtType.WAVE:
+			if not Stealth.line_clear(self, target.global_position):
+				return
+			ElementArt.cast_wave(self, dir_to, stats, team)
+		RogueStats.ArtType.SNARE:
+			var v = target.get("velocity")
+			if v == null:
+				v = Vector2.ZERO
+			ElementArt.cast_snare(self, target.global_position + v * 0.4, stats, team)
+	art_cd_left = stats.art_cooldown
+	Stealth.reveal(self)
+
+func apply_status(kind: String, seconds: float, amount: float):
+	if dead or protect_left > 0.0:
+		return
+	var now := Time.get_ticks_msec()
+	var until := now + int(seconds * 1000.0)
+	if kind == "slow":
+		slow_until_ms = until
+		slow_amount = amount
+	elif kind == "root":
+		if now < root_immune_until_ms:
+			return
+		root_until_ms = until
+		root_immune_until_ms = until + 1500
+
+func move_mult() -> float:
+	var now := Time.get_ticks_msec()
+	if now < root_until_ms:
+		return 0.0
+	if now < slow_until_ms:
+		return 1.0 - slow_amount
+	return 1.0
 
 func overdrive_active() -> bool:
 	return Time.get_ticks_msec() < overdrive_until_ms
@@ -202,6 +249,8 @@ func _respawn():
 	od_meter = 0.0
 	relics = 0
 	label.text = ""
+	slow_until_ms = 0
+	root_until_ms = 0
 	add_to_group("rogue")
 	add_to_group("fighter")
 	visible = true
@@ -264,10 +313,10 @@ func _physics_process(delta):
 		unstick_left -= delta
 		move = unstick_dir
 		
-	velocity = move.normalized() * speed
+	velocity = move.normalized() * speed * move_mult()
 	move_and_slide()
 	in_grass = Stealth.in_grass(self)
-	if move != Vector2.ZERO and get_real_velocity().length() < speed * 0.25:
+	if move != Vector2.ZERO and move_mult() > 0.0 and get_real_velocity().length() < speed * 0.25:
 		stuck_time += delta
 		if stuck_time > 0.4:
 			stuck_time = 0.0
@@ -296,6 +345,8 @@ func _physics_process(delta):
 				throw_at(target)
 			else:
 				shoot(dir_to)
+	art_cd_left = maxf(art_cd_left - delta, 0.0)
+	_try_art(target, dist, dir_to)
 		
 func _draw():
 	if in_grass and Time.get_ticks_msec() < revealed_until_ms:
@@ -306,6 +357,22 @@ func _draw():
 	if overdrive_active():
 		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 80.0)
 		draw_arc(Vector2.ZERO, 58.0, 0, TAU, 32, Color(1, 0.6, 0.15, 0.5 + 0.4 * pulse), 5.0)
+	
+	_draw_status_icons()
+	
+func _draw_status_icons():
+	var now := Time.get_ticks_msec()
+	var x := 42.0
+	var y := -51.0
+	if now < root_until_ms:
+		draw_circle(Vector2(x, y), 7.0, Color(0.4, 0.8, 0.3))
+		draw_arc(Vector2(x, y), 7.0, 0, TAU, 6, Color.WHITE, 2.0)
+		x += 18.0
+	if now < slow_until_ms:
+		draw_circle(Vector2(x, y), 7.0, Color(0.4, 0.7, 1.0))
+		draw_line(Vector2(x - 4.0, y - 2.0), Vector2(x, y + 3.0), Color.WHITE, 2.0)
+		draw_line(Vector2(x, y + 3.0), Vector2(x + 4.0, y - 2.0), Color.WHITE, 2.0)
+		x += 18.0
 
 func shoot(dir: Vector2):
 	var p = PROJECTILE.instantiate()

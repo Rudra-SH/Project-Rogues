@@ -6,6 +6,9 @@ signal died
 @export var stats: RogueStats
 @export var roster: Array[RogueStats] = []
 
+var art_button = null
+var art_cd_left := 0.0
+
 var spawn_pos := Vector2.ZERO
 var respawn_left := 0.0
 var protect_left := 0.0
@@ -54,6 +57,53 @@ var relics := 0
 @onready var label = $DamageLabel
 
 var interrupt_until_ms := 0
+
+var slow_until_ms := 0
+var slow_amount := 0.0
+var root_until_ms := 0
+var root_immune_until_ms := 0
+
+func apply_status(kind: String, seconds: float, amount: float):
+	if dead or protect_left > 0.0:
+		return
+	var now := Time.get_ticks_msec()
+	var until := now + int(seconds * 1000.0)
+	if kind == "slow":
+		slow_until_ms = until
+		slow_amount = amount
+	elif kind == "root":
+		if now < root_immune_until_ms:
+			return
+		root_until_ms = until
+		root_immune_until_ms = until + 1500
+
+func move_mult() -> float:
+	var now := Time.get_ticks_msec()
+	if now < root_until_ms:
+		return 0.0
+	if now < slow_until_ms:
+		return 1.0 - slow_amount
+	return 1.0
+	
+func _on_art_fired(dir: Vector2, strength: float):
+	if dead or art_cd_left > 0.0 or stats.art_type == RogueStats.ArtType.NONE:
+		return
+	if get_tree().current_scene.get("round_over"):
+		return
+	match stats.art_type:
+		RogueStats.ArtType.WAVE:
+			if dir == Vector2.ZERO:
+				dir = auto_aim_direction()
+			ElementArt.cast_wave(self, dir, stats, team)
+		RogueStats.ArtType.SNARE:
+			var point: Vector2
+			if dir == Vector2.ZERO:
+				point = auto_aim_point()
+			else:
+				point = global_position + dir * lerpf(MIN_THROW_RANGE, stats.art_range, strength)
+			ElementArt.cast_snare(self, point, stats, team)
+	art_cd_left = stats.art_cooldown
+	Stealth.reveal(self)
 
 func interrupt_deposit(seconds: float):
 	interrupt_until_ms = Time.get_ticks_msec() + int(seconds * 1000.0)
@@ -112,16 +162,25 @@ func apply_stats(s: RogueStats):
 	attack_type = s.attack_type
 	splash_radius = s.splash_radius
 	flight_time = s.flight_time
+	art_cd_left = 0.0
+	if art_button:
+		art_button.visible = s.art_type != RogueStats.ArtType.NONE
+		art_button.tint = Element.get_color(element)
 
 func _find_ui():
 	joystick = get_tree().get_first_node_in_group("joystick")
 	aim_button = get_tree().get_first_node_in_group("aim_button")
 	if aim_button:
 		aim_button.fired.connect(_on_aim_fired)
-		od_button = get_tree().get_first_node_in_group("overdrive_button")
+	od_button = get_tree().get_first_node_in_group("overdrive_button")
 	if od_button:
 		od_button.pressed.connect(activate_overdrive)
-
+	art_button = get_tree().get_first_node_in_group("element_art_button")
+	if art_button:
+		art_button.fired.connect(_on_art_fired)
+		art_button.visible = stats.art_type != RogueStats.ArtType.NONE
+		art_button.tint = Element.get_color(element)
+		
 func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo:
 		var idx = event.keycode - KEY_1
@@ -132,6 +191,9 @@ func _unhandled_input(event):
 			activate_overdrive()
 		if event.keycode == KEY_P:
 			od_meter = 1.0
+		if event.keycode == KEY_E:
+			var d := get_global_mouse_position() - global_position
+			_on_art_fired(d.normalized(), clampf(d.length() / maxf(stats.art_range, 1.0), 0.0, 1.0))
 
 func _physics_process(delta):
 	if get_tree().current_scene.get("round_over"):
@@ -142,7 +204,7 @@ func _physics_process(delta):
 	var dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if joystick and joystick.output != Vector2.ZERO:
 		dir = joystick.output.normalized()
-	velocity = dir * speed
+	velocity = dir * speed * move_mult()
 	move_and_slide()
 	in_grass = Stealth.in_grass(self)
 	global_position = Arena.clamp_pos(global_position)
@@ -276,7 +338,38 @@ func _draw():
 	if overdrive_active():
 		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 80.0)
 		draw_arc(Vector2.ZERO, 58.0, 0, TAU, 32, Color(1, 0.6, 0.15, 0.5 + 0.4 * pulse), 5.0)
+	if art_button and art_button.aiming and art_cd_left <= 0.0:
+		var col := Color(Element.get_color(element), 0.35)
+		if stats.art_type == RogueStats.ArtType.WAVE:
+			draw_line(Vector2.ZERO, art_button.aim_dir * stats.art_range, col, 72.0)
+		elif stats.art_type == RogueStats.ArtType.SNARE:
+			var dist = lerpf(MIN_THROW_RANGE, stats.art_range, art_button.aim_strength)
+			var p: Vector2 = art_button.aim_dir * dist
+			var pts := PackedVector2Array()
+			for i in 25:
+				var k := i / 24.0
+				pts.append(p * k + Vector2(0, -sin(PI * k) * stats.arc_height))
+			draw_polyline(pts, Color(col, 0.8), 3.0)
+			draw_circle(p, stats.art_radius, col)
+			draw_arc(p, stats.art_radius, 0, TAU, 40, Color(1, 1, 1, 0.7), 4.0)
 
+	_draw_status_icons()
+	
+func _draw_status_icons():
+	var now := Time.get_ticks_msec()
+	var x := 42.0
+	var y := -51.0
+	if now < root_until_ms:
+		draw_circle(Vector2(x, y), 7.0, Color(0.4, 0.8, 0.3))
+		draw_arc(Vector2(x, y), 7.0, 0, TAU, 6, Color.WHITE, 2.0)
+		x += 18.0
+	if now < slow_until_ms:
+		draw_circle(Vector2(x, y), 7.0, Color(0.4, 0.7, 1.0))
+		draw_line(Vector2(x - 4.0, y - 2.0), Vector2(x, y + 3.0), Color.WHITE, 2.0)
+		draw_line(Vector2(x, y + 3.0), Vector2(x + 4.0, y - 2.0), Color.WHITE, 2.0)
+		x += 18.0
+		
+	
 func _die():
 	dead = true
 	Relics.drop(self, relics)
@@ -301,6 +394,8 @@ func _respawn():
 	cooldown_left = 0.0
 	od_meter = 0.0
 	overdrive_until_ms = 0
+	slow_until_ms = 0
+	root_until_ms = 0
 	add_to_group("player")
 	add_to_group("rogue")
 	add_to_group("fighter")
@@ -333,6 +428,12 @@ func _process(delta):
 		od_button.meter = od_meter
 		od_button.active = overdrive_active()
 		od_button.queue_redraw()
+		
+	art_cd_left = maxf(art_cd_left - delta, 0.0)
+	if art_button:
+		art_button.cooldown_frac = art_cd_left / maxf(stats.art_cooldown, 0.01)
+		art_button.cooldown_secs = art_cd_left
+		art_button.queue_redraw()
 			
 func _find_ally() -> Node2D:
 	for n in get_tree().get_nodes_in_group("fighter"):

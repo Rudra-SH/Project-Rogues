@@ -8,6 +8,11 @@ var team: String = "player"
 var lifetime: float = 1.5
 var neutral_out := false
 
+var pierce := false
+var status_kind := ""
+var status_time := 0.0
+var status_amount := 0.0
+
 func _ready():
 	$ColorRect.color = Element.get_color(element)
 	body_entered.connect(_on_body_entered)
@@ -28,4 +33,7 @@ func _on_body_entered(body):
 	if body.has_method("take_damage"):
 		var mult = Element.resolve(Element.get_multiplier(element, body.element), neutral_out, body)
 		body.take_damage(damage * mult, mult)
-		queue_free()
+		if status_kind != "" and body.has_method("apply_status"):
+			body.apply_status(status_kind, status_time, status_amount)
+		if not pierce:
+			queue_free()
