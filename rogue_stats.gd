@@ -24,3 +24,4 @@ enum ThrowStyle { LOB, BOWL }
 @export var throw_style: ThrowStyle = ThrowStyle.LOB
 @export var throw_speed: float = 650.0
 @export var arc_height: float = 140.0
+@export var od_charge_time: float = 30.0

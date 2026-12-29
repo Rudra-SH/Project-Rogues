@@ -156,6 +156,14 @@ func _process(delta):
 		protect_left = maxf(protect_left - delta, 0.0)
 	_update_visuals()
 	
+	# Overdrive charge goes here
+	if not overdrive_active() and od_meter < 1.0 and not get_tree().current_scene.get("round_over"):
+		od_meter = minf(od_meter + delta / stats.od_charge_time, 1.0)
+
+	queue_redraw()
+	
+	
+	
 func _update_visuals():
 	var hidden := false
 	if in_grass:
@@ -330,8 +338,6 @@ func take_damage(amount: float, multiplier: float = 1.0):
 	last_damage_ms = Time.get_ticks_msec()
 	Stealth.reveal(self)
 	health -= amount
-	if not overdrive_active():
-		od_meter = minf(od_meter + amount / max_health, 1.0)
 	bar.value = health
 	label.text = "-%d  x%.2f" % [int(round(amount)), multiplier]
 	if multiplier > 1.0:
