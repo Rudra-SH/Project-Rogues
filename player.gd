@@ -39,6 +39,13 @@ var joystick = null
 var aim_button = null
 var spectate_target: Node2D = null
 
+const OD_DURATION_MS := 3000
+const OD_ULT_LOCK_MS := 10000
+var od_meter := 0.0
+var overdrive_until_ms := 0
+var ult_locked_until_ms := 0
+var od_button = null
+
 var team := "blue"
 
 var relics := 0
@@ -60,6 +67,18 @@ func cycle_spectate():
 		return
 	var i := allies.find(spectate_target)
 	spectate_target = allies[(i + 1) % allies.size()]
+	
+func overdrive_active() -> bool:
+	return Time.get_ticks_msec() < overdrive_until_ms
+
+func activate_overdrive():
+	if dead or od_meter < 1.0 or overdrive_active():
+		return
+	if get_tree().current_scene.get("round_over"):
+		return
+	od_meter = 0.0
+	overdrive_until_ms = Time.get_ticks_msec() + OD_DURATION_MS
+	ult_locked_until_ms = overdrive_until_ms + OD_ULT_LOCK_MS
 
 func _ready():
 	add_to_group("player")
@@ -99,12 +118,20 @@ func _find_ui():
 	aim_button = get_tree().get_first_node_in_group("aim_button")
 	if aim_button:
 		aim_button.fired.connect(_on_aim_fired)
+		od_button = get_tree().get_first_node_in_group("overdrive_button")
+	if od_button:
+		od_button.pressed.connect(activate_overdrive)
 
 func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo:
 		var idx = event.keycode - KEY_1
 		if idx >= 0 and idx < roster.size():
 			apply_stats(roster[idx])
+	
+		if event.keycode == KEY_O:
+			activate_overdrive()
+		if event.keycode == KEY_P:
+			od_meter = 1.0
 
 func _physics_process(delta):
 	if get_tree().current_scene.get("round_over"):
@@ -210,6 +237,7 @@ func shoot(direction: Vector2):
 	p.speed = projectile_speed
 	p.lifetime = projectile_range / projectile_speed
 	p.scale = Vector2.ONE * projectile_scale
+	p.neutral_out = overdrive_active()
 	get_tree().current_scene.add_child(p)
 
 func _draw():
@@ -244,6 +272,10 @@ func _draw():
 			draw_rect(Rect2(x, 42, bar_w * fill, 6), Color.GRAY)
 	for i in relics:
 		draw_circle(Vector2(-16.0 + i * 16.0, 62.0), 6.0, Color.GOLD)
+		
+	if overdrive_active():
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 80.0)
+		draw_arc(Vector2.ZERO, 58.0, 0, TAU, 32, Color(1, 0.6, 0.15, 0.5 + 0.4 * pulse), 5.0)
 
 func _die():
 	dead = true
@@ -267,6 +299,8 @@ func _respawn():
 	apply_stats(stats)
 	relics = 0
 	cooldown_left = 0.0
+	od_meter = 0.0
+	overdrive_until_ms = 0
 	add_to_group("player")
 	add_to_group("rogue")
 	add_to_group("fighter")
@@ -292,6 +326,10 @@ func _process(delta):
 	if protect_left > 0.0:
 		protect_left = maxf(protect_left - delta, 0.0)
 	_update_visuals()
+	if od_button:
+		od_button.meter = od_meter
+		od_button.active = overdrive_active()
+		od_button.queue_redraw()
 			
 func _find_ally() -> Node2D:
 	for n in get_tree().get_nodes_in_group("fighter"):
@@ -320,6 +358,8 @@ func take_damage(amount: float, multiplier: float = 1.0):
 	last_damage_ms = Time.get_ticks_msec()
 	Stealth.reveal(self)
 	health -= amount
+	if not overdrive_active():
+		od_meter = minf(od_meter + amount / max_health, 1.0)
 	bar.value = health
 	label.text = "-%d  x%.2f" % [int(round(amount)), multiplier]
 	if multiplier > 1.0:

@@ -6,6 +6,7 @@ var damage: float = 10.0
 var element: Element.Type = Element.Type.WATER
 var team: String = "player"
 var lifetime: float = 1.5
+var neutral_out := false
 
 func _ready():
 	$ColorRect.color = Element.get_color(element)
@@ -25,6 +26,6 @@ func _on_body_entered(body):
 	if body.get("team") == team:
 		return
 	if body.has_method("take_damage"):
-		var mult = Element.get_multiplier(element, body.element)
+		var mult = Element.resolve(Element.get_multiplier(element, body.element), neutral_out, body)
 		body.take_damage(damage * mult, mult)
 		queue_free()

@@ -13,6 +13,7 @@
 [ext_resource type="Resource" uid="uid://brj8c6h2oojx6" path="res://rogues/cinder.tres" id="8_kek77"]
 [ext_resource type="Resource" uid="uid://bm8uiraoli6tg" path="res://rogues/spark.tres" id="8_w48qg"]
 [ext_resource type="Resource" uid="uid://b80ud6g07q7xx" path="res://rogues/thorn.tres" id="9_kek77"]
+[ext_resource type="Script" uid="uid://i38ol40kmh66" path="res://overdrive_button.gd" id="13_w48qg"]
 
 [node name="Main" type="Node2D" unique_id=349569027]
 script = ExtResource("1_h2yge")
@@ -102,6 +103,15 @@ offset_top = 900.0
 offset_right = 1110.0
 offset_bottom = 990.0
 text = "Next"
+
+[node name="OverdriveButton" type="Control" parent="HUD" unique_id=1333051711]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 1330.0
+offset_top = 770.0
+offset_right = 1450.0
+offset_bottom = 890.0
+script = ExtResource("13_w48qg")
 
 [node name="Bot" parent="." unique_id=605181646 instance=ExtResource("6_7mycd")]
 position = Vector2(300, 200)

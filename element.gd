@@ -28,3 +28,11 @@ static func get_multiplier(attacker: Type, defender: Type) -> float:
 
 static func get_color(t: Type) -> Color:
 	return COLORS[t]
+	
+static func resolve(mult: float, neutral_out: bool, defender: Node) -> float:
+	if mult < 1.0 and neutral_out:
+		return 1.0
+	var until = defender.get("overdrive_until_ms")
+	if mult > 1.0 and until != null and Time.get_ticks_msec() < int(until):
+		return 1.0
+	return mult

@@ -48,6 +48,25 @@ var path_cache := PackedVector2Array()
 var path_timer := 0.0
 var path_dest := Vector2.INF
 
+const OD_DURATION_MS := 3000
+const OD_ULT_LOCK_MS := 10000
+var od_meter := 0.0
+var overdrive_until_ms := 0
+var ult_locked_until_ms := 0
+#var od_button = null
+
+func overdrive_active() -> bool:
+	return Time.get_ticks_msec() < overdrive_until_ms
+
+func activate_overdrive():
+	if dead or od_meter < 1.0 or overdrive_active():
+		return
+	if get_tree().current_scene.get("round_over"):
+		return
+	od_meter = 0.0
+	overdrive_until_ms = Time.get_ticks_msec() + OD_DURATION_MS
+	ult_locked_until_ms = overdrive_until_ms + OD_ULT_LOCK_MS
+
 func _steer_to(dest: Vector2, delta: float) -> Vector2:
 	path_timer -= delta
 	if path_timer <= 0.0 or path_dest.distance_to(dest) > 80.0:
@@ -171,6 +190,8 @@ func _respawn():
 	ammo = max_ammo
 	reload_progress = 0.0
 	cooldown_left = 0.0
+	overdrive_until_ms = 0
+	od_meter = 0.0
 	relics = 0
 	label.text = ""
 	add_to_group("rogue")
@@ -202,6 +223,8 @@ func _physics_process(delta):
 		var to_target: Vector2 = target.global_position - global_position
 		dist = to_target.length()
 		dir_to = to_target.normalized()
+	if od_meter >= 1.0 and target and dist <= shoot_range * 1.2:
+		activate_overdrive()
 
 	var blocked := false
 	if target and attack_type != RogueStats.AttackType.THROWN:
@@ -272,6 +295,9 @@ func _draw():
 	draw_arc(Vector2.ZERO, 50.0, 0, TAU, 32, Color.DODGER_BLUE if team == "blue" else Color.RED, 4.0)
 	for i in relics:
 		draw_circle(Vector2(-16.0 + i * 16.0, 62.0), 6.0, Color.GOLD)
+	if overdrive_active():
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 80.0)
+		draw_arc(Vector2.ZERO, 58.0, 0, TAU, 32, Color(1, 0.6, 0.15, 0.5 + 0.4 * pulse), 5.0)
 
 func shoot(dir: Vector2):
 	var p = PROJECTILE.instantiate()
@@ -283,6 +309,7 @@ func shoot(dir: Vector2):
 	p.lifetime = projectile_range / projectile_speed
 	p.scale = Vector2.ONE * projectile_scale
 	p.direction = dir.rotated(deg_to_rad(randf_range(-aim_error_degrees, aim_error_degrees)))
+	p.neutral_out = overdrive_active()
 	get_tree().current_scene.add_child(p)
 	
 func throw_at(target: Node2D):
@@ -303,6 +330,8 @@ func take_damage(amount: float, multiplier: float = 1.0):
 	last_damage_ms = Time.get_ticks_msec()
 	Stealth.reveal(self)
 	health -= amount
+	if not overdrive_active():
+		od_meter = minf(od_meter + amount / max_health, 1.0)
 	bar.value = health
 	label.text = "-%d  x%.2f" % [int(round(amount)), multiplier]
 	if multiplier > 1.0:

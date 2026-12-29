@@ -12,6 +12,7 @@ var damage := 15.0
 var radius := 110.0
 var flight_time := 0.9
 var arc_height := 140.0
+var neutral_out := false
 
 var start := Vector2.ZERO
 var t := 0.0
@@ -35,6 +36,7 @@ static func spawn(thrower: Node2D, point: Vector2, s: RogueStats, team_name: Str
 		th.flight_time = maxf(dist / s.throw_speed, 0.2)
 	else:
 		th.flight_time = s.flight_time
+	th.neutral_out = Time.get_ticks_msec() < int(thrower.get("overdrive_until_ms"))
 	thrower.get_tree().current_scene.add_child(th)
 
 func _ready():
@@ -64,7 +66,7 @@ func _land():
 		if n.is_queued_for_deletion() or n.get("team") == team:
 			continue
 		if n.global_position.distance_to(target) <= radius + BODY_RADIUS:
-			var mult = Element.get_multiplier(element, n.element)
+			var mult = Element.resolve(Element.get_multiplier(element, n.element), neutral_out, n)
 			n.take_damage(damage * mult, mult)
 
 func _draw():
