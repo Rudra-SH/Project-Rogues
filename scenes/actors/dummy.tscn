@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b5y1o8adt5bc4"]
 
-[ext_resource type="Script" uid="uid://0tdbu1xyjw3v" path="res://dummy.gd" id="1_gtj52"]
+[ext_resource type="Script" uid="uid://0tdbu1xyjw3v" path="res://scripts/actors/dummy.gd" id="1_gtj52"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_i3pqv"]
 size = Vector2(80, 80)

@@ -29,7 +29,7 @@ static func spawn(thrower: Node2D, point: Vector2, s: RogueStats, team_name: Str
 	if to.length() > s.projectile_range:
 		point = thrower.global_position + to.normalized() * s.projectile_range
 	var dist: float = thrower.global_position.distance_to(point)
-	var th = load("res://thrown_projectile.tscn").instantiate()
+	var th = load("res://scenes/combat/thrown_projectile.tscn").instantiate()
 	th.global_position = thrower.global_position
 	th.target = point
 	th.element = s.element

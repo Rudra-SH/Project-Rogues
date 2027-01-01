@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://3tnyojjfkwk5"]
 
-[ext_resource type="Script" uid="uid://cqvky2bvi7gof" path="res://projectile.gd" id="1_a85iw"]
+[ext_resource type="Script" uid="uid://cqvky2bvi7gof" path="res://scripts/combat/projectile.gd" id="1_a85iw"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_4flbx"]
 radius = 12.0

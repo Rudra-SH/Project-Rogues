@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="RogueStats" format=3 uid="uid://b80ud6g07q7xx"]
 
-[ext_resource type="Script" uid="uid://cocgvnt71pikt" path="res://rogue_stats.gd" id="1_l21wt"]
+[ext_resource type="Script" uid="uid://cocgvnt71pikt" path="res://resources/rogue_stats.gd" id="1_s6h3l"]
 
 [resource]
-script = ExtResource("1_l21wt")
+script = ExtResource("1_s6h3l")
 rogue_name = "Thorn"
 element = 4
 max_health = 90.0
@@ -19,5 +19,4 @@ art_cooldown = 9.0
 art_damage = 8.0
 art_status = "root"
 art_status_time = 1.2
-art_status_strength = 0.0
 metadata/_custom_type_script = "uid://cocgvnt71pikt"

@@ -10,7 +10,7 @@ static func speed_mult(count: int) -> float:
 static func drop(from: Node2D, count: int) -> void:
 	if count <= 0:
 		return
-	var scene: PackedScene = load("res://relic.tscn")
+	var scene: PackedScene = load("res://scenes/objectives/relic.tscn")
 	var root := from.get_tree().current_scene
 	for i in count:
 		var r = scene.instantiate()

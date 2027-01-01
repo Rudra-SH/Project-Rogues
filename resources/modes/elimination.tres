@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ModeRules" format=3 uid="uid://tbkyplnkh7lb"]
 
-[ext_resource type="Script" uid="uid://dak8w0joi2ocs" path="res://mode_rules.gd" id="1_7utxg"]
+[ext_resource type="Script" uid="uid://dak8w0joi2ocs" path="res://resources/mode_rules.gd" id="1_7utxg"]
 
 [resource]
 script = ExtResource("1_7utxg")

@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://gfp5gishwxqm"]
 
-[ext_resource type="Script" uid="uid://nhwjbplbqme7" path="res://player.gd" id="1_4flbx"]
-[ext_resource type="PackedScene" uid="uid://3tnyojjfkwk5" path="res://projectile.tscn" id="2_onrkg"]
-[ext_resource type="Resource" uid="uid://bny8qt8b8isek" path="res://rogues/tide.tres" id="3_2hs0m"]
-[ext_resource type="Script" uid="uid://cocgvnt71pikt" path="res://rogue_stats.gd" id="4_1jxqw"]
-[ext_resource type="Resource" uid="uid://brj8c6h2oojx6" path="res://rogues/cinder.tres" id="5_dw050"]
-[ext_resource type="Resource" uid="uid://b63x7ljo8hvt3" path="res://rogues/boulder.tres" id="6_b26j0"]
-[ext_resource type="Resource" uid="uid://b80ud6g07q7xx" path="res://rogues/thorn.tres" id="7_1jxqw"]
+[ext_resource type="Script" uid="uid://nhwjbplbqme7" path="res://scripts/actors/player.gd" id="1_4flbx"]
+[ext_resource type="PackedScene" uid="uid://3tnyojjfkwk5" path="res://scenes/combat/projectile.tscn" id="2_onrkg"]
+[ext_resource type="Resource" uid="uid://bny8qt8b8isek" path="res://resources/rogues/tide.tres" id="3_2hs0m"]
+[ext_resource type="Script" uid="uid://cocgvnt71pikt" path="res://resources/rogue_stats.gd" id="4_1jxqw"]
+[ext_resource type="Resource" uid="uid://brj8c6h2oojx6" path="res://resources/rogues/cinder.tres" id="5_dw050"]
+[ext_resource type="Resource" uid="uid://b63x7ljo8hvt3" path="res://resources/rogues/boulder.tres" id="6_b26j0"]
+[ext_resource type="Resource" uid="uid://b80ud6g07q7xx" path="res://resources/rogues/thorn.tres" id="7_1jxqw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sh265"]
 size = Vector2(64, 64)

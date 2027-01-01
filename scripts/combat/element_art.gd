@@ -5,7 +5,7 @@ const WAVE_SPEED := 700.0
 const WAVE_SCALE := 3.0
 
 static func cast_wave(caster: Node2D, dir: Vector2, s: RogueStats, team_name: String) -> void:
-	var p = load("res://projectile.tscn").instantiate()
+	var p = load("res://scenes/combat/projectile.tscn").instantiate()
 	p.global_position = caster.global_position
 	p.element = s.element
 	p.team = team_name
@@ -25,7 +25,7 @@ static func cast_snare(caster: Node2D, point: Vector2, s: RogueStats, team_name:
 	var to: Vector2 = point - caster.global_position
 	if to.length() > s.art_range:
 		point = caster.global_position + to.normalized() * s.art_range
-	var th = load("res://thrown_projectile.tscn").instantiate()
+	var th = load("res://scenes/combat/thrown_projectile.tscn").instantiate()
 	th.global_position = caster.global_position
 	th.target = point
 	th.element = s.element

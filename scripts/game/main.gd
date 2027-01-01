@@ -1,7 +1,7 @@
 extends Node2D
 
-const RELIC_SCENE = preload("res://relic.tscn")
-const ALTAR_SCENE = preload("res://altar.tscn")
+const RELIC_SCENE = preload("res://scenes/objectives/relic.tscn")
+const ALTAR_SCENE = preload("res://scenes/objectives/altar.tscn")
 const RELIC_SPOTS = [Vector2(480, 900), Vector2(1440, 900), Vector2(480, 1500), Vector2(1440, 1500), Vector2(960, 900), Vector2(960, 1500)]
 const ALTAR_X := 960.0
 const ALTAR_Y_BLUE = [1750.0, 1200.0, 650.0]
@@ -15,7 +15,7 @@ const TELEGRAPH_TIME := 1.5
 
 @export var rules: ModeRules
 
-const WALL_SCENE = preload("res://wall.tscn")
+const WALL_SCENE = preload("res://scenes/world/wall.tscn")
 const WALLS = [
 	[Vector2(600, 1050), Vector2(260, 60)],
 	[Vector2(1320, 1050), Vector2(260, 60)],
@@ -27,7 +27,7 @@ const WALLS = [
 	[Vector2(1440, 1700), Vector2(60, 300)],
 ]
 
-const GRASS_SCENE = preload("res://grass.tscn")
+const GRASS_SCENE = preload("res://scenes/world/grass.tscn")
 const GRASS = [
 	[Vector2(330, 1200), Vector2(200, 360)],
 	[Vector2(1590, 1200), Vector2(200, 360)],

@@ -1,7 +1,7 @@
 extends CharacterBody2D
 
-const PROJECTILE = preload("res://projectile.tscn")
-const THROWN = preload("res://thrown_projectile.tscn")
+const PROJECTILE = preload("res://scenes/combat/projectile.tscn")
+const THROWN = preload("res://scenes/combat/thrown_projectile.tscn")
 
 var art_cd_left := 0.0
 

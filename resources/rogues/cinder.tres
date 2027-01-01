@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="RogueStats" format=3 uid="uid://brj8c6h2oojx6"]
 
-[ext_resource type="Script" uid="uid://cocgvnt71pikt" path="res://rogue_stats.gd" id="1_584go"]
+[ext_resource type="Script" uid="uid://cocgvnt71pikt" path="res://resources/rogue_stats.gd" id="1_584go"]
 
 [resource]
 script = ExtResource("1_584go")

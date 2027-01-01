@@ -6,7 +6,7 @@ extends StaticBody2D
 @export var fire_interval: float = 1.5
 @export var team: String = "red"
 
-const PROJECTILE = preload("res://projectile.tscn")
+const PROJECTILE = preload("res://scenes/combat/projectile.tscn")
 var health: float
 
 @onready var bar = $ProgressBar
