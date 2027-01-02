@@ -1,7 +1,6 @@
 extends CharacterBody2D
 
 const PROJECTILE = preload("res://scenes/combat/projectile.tscn")
-const THROWN = preload("res://scenes/combat/thrown_projectile.tscn")
 
 var art_cd_left := 0.0
 
@@ -13,7 +12,6 @@ var dead := false
 var spawn_pos := Vector2.ZERO
 var respawn_left := 0.0
 var protect_left := 0.0
-var last_damage_ms := -10000
 var in_grass := false
 var revealed_until_ms := 0
 
@@ -32,8 +30,6 @@ var projectile_speed: float
 var projectile_range: float
 var projectile_scale: float
 var attack_type: int
-var splash_radius: float 
-var flight_time: float
 
 var health: float
 var ammo: int
@@ -55,7 +51,6 @@ const OD_ULT_LOCK_MS := 10000
 var od_meter := 0.0
 var overdrive_until_ms := 0
 var ult_locked_until_ms := 0
-#var od_button = null
 
 var slow_until_ms := 0
 var slow_amount := 0.0
@@ -172,8 +167,6 @@ func _ready():
 	preferred_distance = projectile_range * 0.7
 	shoot_range = projectile_range * 0.9
 	attack_type = stats.attack_type 
-	splash_radius = stats.splash_radius 
-	flight_time = stats.flight_time
 	health = max_health
 	ammo = max_ammo
 	bar.max_value = max_health
@@ -203,7 +196,6 @@ func _process(delta):
 		protect_left = maxf(protect_left - delta, 0.0)
 	_update_visuals()
 	
-	# Overdrive charge goes here
 	if not overdrive_active() and od_meter < 1.0 and not get_tree().current_scene.get("round_over"):
 		od_meter = minf(od_meter + delta / stats.od_charge_time, 1.0)
 
@@ -256,15 +248,6 @@ func _respawn():
 	visible = true
 	$CollisionShape2D.set_deferred("disabled", false)
 	protect_left = get_tree().current_scene.protect_delay()
-	
-#func _pick_goal() -> Vector2:
-#	var altar = get_tree().get_first_node_in_group("altar")
-#	var relic = _nearest_relic()
-#	if altar and relics > 0 and (relics >= 2 or relic == null):
-#		return altar.global_position
-#	if relic and relics < Relics.MAX_CARRY:
-#		return relic.global_position
-#	return Vector2.INF
 
 func _physics_process(delta):
 	if dead:
@@ -402,7 +385,6 @@ func throw_at(target: Node2D):
 func take_damage(amount: float, multiplier: float = 1.0):
 	if dead or protect_left > 0.0:
 		return
-	last_damage_ms = Time.get_ticks_msec()
 	Stealth.reveal(self)
 	health -= amount
 	bar.value = health

@@ -2,10 +2,6 @@ class_name Relics
 extends RefCounted
 
 const MAX_CARRY := 3
-const SLOW_PER_RELIC := 0.0
-
-static func speed_mult(count: int) -> float:
-	return 1.0 - SLOW_PER_RELIC * count
 
 static func drop(from: Node2D, count: int) -> void:
 	if count <= 0:

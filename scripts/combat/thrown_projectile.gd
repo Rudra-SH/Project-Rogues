@@ -19,7 +19,6 @@ var t := 0.0
 var landed := false
 var boom_t := 0.0
 
-var pierce := false
 var status_kind := ""
 var status_time := 0.0
 var status_amount := 0.0

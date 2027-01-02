@@ -12,7 +12,6 @@ var art_cd_left := 0.0
 var spawn_pos := Vector2.ZERO
 var respawn_left := 0.0
 var protect_left := 0.0
-var last_damage_ms := -10000
 var in_grass := false
 var revealed_until_ms := 0
 
@@ -20,7 +19,6 @@ const MIN_THROW_RANGE := 120.0
 
 var attack_type: int
 var splash_radius: float
-var flight_time: float
 var element: Element.Type
 var max_health: float
 var speed: float
@@ -161,7 +159,6 @@ func apply_stats(s: RogueStats):
 	$ColorRect.color = Element.get_color(element)
 	attack_type = s.attack_type
 	splash_radius = s.splash_radius
-	flight_time = s.flight_time
 	art_cd_left = 0.0
 	if art_button:
 		art_button.visible = s.art_type != RogueStats.ArtType.NONE
@@ -459,7 +456,6 @@ func _update_visuals():
 func take_damage(amount: float, multiplier: float = 1.0):
 	if dead or protect_left > 0.0:
 		return
-	last_damage_ms = Time.get_ticks_msec()
 	Stealth.reveal(self)
 	health -= amount
 	bar.value = health
